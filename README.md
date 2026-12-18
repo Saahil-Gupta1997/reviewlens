@@ -1,193 +1,115 @@
 # ReviewLens
 
-**An AI/ML delivery case study. The working product is the evidence.**
+**Review analytics a product manager can verify.** Every number is computed in code, every
+finding opens the review it came from, and AI output is labelled by what was actually checked.
 
-An AI/ML Technical Program Manager portfolio project by **Saahil Gupta**, built with Codex
-assistance ([who did what](docs/product-case-study.md#ownership)).
+**[Try the live demo](https://saahil-gupta1997.github.io/reviewlens/)**: runs in your
+browser, no sign-up, fictional data. · [Case study](docs/case-study.md) ·
+[Evaluation](docs/evaluation.md)
 
-**Provenance.** ReviewLens was built between early August and September 2026 in a hosted
-Codex sandbox with no version control, starting from an earlier prototype and a Vinext
-starter, and the working tree was exported to GitHub on 2026-09-11 as a single commit — which
-is why the history opens with 25,000 lines and why entries in the
-[decision log](docs/delivery/decision-log.md) are dated before the repository existed.
-Everything since that commit has landed through branches and pull requests here.
+![ReviewLens: a calculated percentage with its denominator, a complaint ranking over the whole dataset, a source review, regional scope, a version comparison, and 24 acceptance checks](docs/demo/reviewlens-ui.gif)
 
-ReviewLens answers questions about product reviews with verifiable statistics, traceable
-source evidence, and an experimental retrieval path. The delivery problem it exists to
-demonstrate is the one every AI feature has: **the demo works, and that tells you nothing
-about whether the feature works.**
+_Real screenshots of the static demo, captured by [`scripts/capture-ui.mjs`](scripts/capture-ui.mjs)._
 
----
+A portfolio project by **Saahil Gupta** for AI product and technical program management.
 
-## Watch the working workflow (48 seconds)
+## Why it's built this way
 
-![Captioned API walkthrough from actual local production-build responses](docs/demo/reviewlens-api-walkthrough.gif)
+- **The model never produces a number.** Counts, percentages and complaint rankings are
+  computed over the full scoped dataset in every mode. Retrieved examples never become the
+  denominator, which is the most common way review tooling misleads.
+  ([DEC-01, DEC-02](docs/decisions.md))
+- **The client proposes, the server decides.** Ranking can happen anywhere, but only exact
+  text from reviews the user owns, inside the requested scope, is ever shown as evidence.
+  ([DEC-05](docs/decisions.md#dec-05))
+- **Confidence must be earned.** Answers default to "limited". Only results computed or
+  matched by code are labelled supported; AI findings are labelled "quotes verified · claims
+  not checked" until faithfulness is measured. ([DEC-11](docs/decisions.md#dec-11),
+  [postmortems](docs/postmortems.md))
+- **A bar before the measurement.** The headline feature, on-device semantic search, had a
+  release bar written down before any result existed. It missed on three of four bounds and was
+  cut without moving the bar. ([Evaluation](docs/evaluation.md))
 
-[MP4 download](docs/demo/reviewlens-api-walkthrough.mp4) · [Captured requests and responses](docs/demo/captured-workflow.json)
+## What the evaluation does and doesn't show
 
-This is a captioned replay of real HTTP requests to the production build, **not a browser screen recording**. It shows 20 fictional reviews, 4/20 two-star reviews, complaint ranking, exact source checks, EU scope and saved history. No API key or model inference was used. A browser screen recording is still open as [#10](https://github.com/Saahil-Gupta1997/reviewlens/issues/10).
+| Retriever | Recall@5 | Precision | Absent-topic false positives | Status |
+| --- | --- | --- | --- | --- |
+| Keyword (shipped) | 0.200 | 0.180 | 0 of 2 | Supported |
+| MiniLM on-device, q8 | 0.267 | 0.320 | 1 of 2 | Cut |
+| **Release bar** | ≥ 0.70 | ≥ 0.50 | rate ≤ 0.25 | |
 
-## Start here
+The failure holds up on a small sample: semantic recall's 95% interval tops out at 0.67, below
+the bar. Two things it does **not** show:
 
-| If you are here to judge                   | Read                                                                                                                                   |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| How this was delivered, gated and measured | **[The delivery narrative](docs/delivery/narrative.md)** — the whole project on one page |
-| Whether the engineering is real            | [`npm run verify`](#verify-it-yourself) — types, lint, automated tests, build, retrieval gate                                               |
-| What the product does                      | [Three-minute walkthrough](#three-minute-walkthrough)                                                                                  |
+- **That semantic beats keyword.** The difference has an interval from −0.20 to +0.40.
+- **That semantic retrieval can't work here.** The development questions were written to
+  defeat keyword search, and a retrieval-tuned model, hybrid ranking or a reranker were never
+  tried.
 
-## The three things worth your time
+The [evaluation](docs/evaluation.md) covers both, along with what a credible next attempt needs.
 
-**1. A measured baseline instead of an assumption.** The hypothesis was that keyword search
-misses paraphrased questions. That was a belief until it was measured. It is now a number: on
-a 24-review fixture labelled by one annotator (me), lexical retrieval scores **recall@5 = 0.20**. This is mean recall across five relevant-topic development questions — a diagnostic, not a benchmark. On _"Which customers are locked out of their accounts?"_ it
-returns nothing at all. That number justifies the semantic feature and sets the bar it has to
-clear.
+## Modes
 
-```bash
-npm run eval
-```
+| Mode | How it works | Status |
+| --- | --- | --- |
+| Basic analysis | Deterministic calculations, keyword theme rules, keyword retrieval | Supported, and in the live demo |
+| OpenAI RAG | Server-side embeddings and generation with the user's own key; quotes verified against source | Opt-in. Claims labelled unchecked: live faithfulness is unmeasured |
+| On-device semantic search | MiniLM in a browser worker | Cut after evaluation; source and harness kept in `scripts/device-harness/` |
 
-**2. A regression check that can fail the build — on a seven-question fixture.** `npm run eval`
-scores lexical retrieval against the fixture and exits non-zero if it drops below the measured
-baseline. It runs in CI on every push. With seven development questions (five with relevant
-reviews, two without) and one annotator, it catches a regression; it does not certify quality,
-and a single hit moves the headline number. Two threshold sets: a regression gate pinned at
-the measured baseline, and a release gate — agreed _before_ the feature was measured — that
-semantic retrieval must clear before shipping default-on. The holdout split refuses to run
-without an explicit confirmation flag, and every holdout run is appended to an audit log, so
-_"we did not tune on the evaluation set"_ is checkable rather than promised.
+## Run it
 
-**3. A no-go, now backed by measurement rather than caution.** On-device semantic search was
-held back because it was unverified. It has since been run and scored: it **missed its gate on
-three of four bounds**, and getting it to run at all uncovered a defect that made the feature
-[unable to start in any browser](docs/delivery/postmortem-device-model-load.md). The thresholds
-were not moved. See [the result](docs/delivery/evaluation-semantic-result.md).
+| | Command | Needs |
+| --- | --- | --- |
+| Static demo, locally | `npm ci && npm run build:static && npm run preview:static` | Node 24 |
+| Full app (Worker, D1, optional OpenAI) | `npm ci && npm run demo`, then open http://127.0.0.1:8788 | Node 24, Bash, GNU `timeout` (Linux or WSL) |
+| Every gate | `npm run verify`: types, lint, tests, build, retrieval regression gate, static build | Same as the full app |
 
-## What is not established
-
-Stated before the feature list, deliberately.
-
-- **Semantic retrieval quality is now measured, and it FAILED its release gate.** The model
-  ran in a real browser on 2026-09-12 and scored recall@5 = 0.267 against a bar of 0.70, with a
-  one false positive across two absent-topic questions. None of the 66 tested floors cleared the quality bounds on this development set.
-  The sample is small enough that the exact numbers are not the point; the no-go rests on
-  missing all three quality bounds at once. See [the result](docs/delivery/evaluation-semantic-result.md).
-- **Generated-answer faithfulness.** Quote _existence_ is verified in code. Claim _support_ is
-  unmeasured.
-- **Cross-browser IndexedDB lifecycle**, held-out retrieval accuracy, and live paid-provider
-  quality.
-
-No real-world accuracy, time-saving, adoption or revenue result is claimed. Development retrieval metrics are reported with their sample limits. [Metrics](docs/delivery/metrics.md) separates the numbers that
-are measured from the targets that are merely proposed.
-
----
-
-## Three explicitly different modes
-
-| Mode                      | Mechanism                                                            | Output                                         | API cost                | Status                                 |
-| ------------------------- | -------------------------------------------------------------------- | ---------------------------------------------- | ----------------------- | -------------------------------------- |
-| Basic analysis            | English feature rules, deterministic calculations, lexical retrieval | Statistics and source evidence                 | None                    | Shipped                                |
-| ~~On-device semantic search~~ | MiniLM embeddings and cosine similarity in a browser worker | Candidate source passages; no generated prose | No per-request charge | **FAILED evaluation.** Off by default, kept as a [measured negative result](docs/delivery/evaluation-dtype-experiment.md) |
-| OpenAI RAG                | Server-side embeddings, retrieval and generation                     | Model interpretations with verified quotations | User-funded API account | Opt-in, capped at 100 req/day          |
-
-Numerical questions and complaint rankings use deterministic analytics in **every** mode.
-Retrieved examples never serve as a prevalence denominator. The on-device mode is semantic
-retrieval, not generative RAG.
-
-## Three-minute walkthrough
-
-1. Import the fictional
-   [TaskFlow reviews](examples/validation/ReviewLens_Validation_Reviews.json), or choose
-   **Try the demo**.
-2. Ask **What negative do most people point to?** and open a source review.
-3. Ask **What percentage are two-star?** to see a calculated answer with its denominator.
-4. Compare two versions, then filter to a region.
-5. Inspect the source evidence behind your finding. Basic analysis requires no API key.
-
-On-device retrieval is a failed experiment, excluded from this supported walkthrough. Its standalone harness remains available under `scripts/device-harness/`.
-
-The hosted workspace is private — a reader cannot assume access
-([ISS-05](docs/delivery/raid-log.md)). Use the local run below, or the
-[demo script](docs/demo-script.md).
-
-## Run it locally
-
-Node.js 24, npm, Linux or Windows WSL. The build scripts require Bash and GNU `timeout`.
-Internet access is needed for dependencies and model downloads.
-
-```bash
-npm ci && npm run demo
-```
-
-Open **http://127.0.0.1:8788**. The single-user local adapter persists to the ignored
-`.reviewlens-local/` directory and applies bundled migrations automatically. No API key
-required. This loopback adapter must never be exposed as a production server.
-
-## Verify it yourself
-
-```bash
-npm run verify
-```
-
-Runs the typecheck, lint, automated tests, the production build, and the retrieval
-regression check. Every gate is listed in [release gates](docs/delivery/release-gates.md).
+The full app's local adapter is single-user, persists to `.reviewlens-local/`, and must never
+be exposed to a network. A [captured API replay](docs/demo/captured-workflow.json) shows the
+production Worker build answering the same questions as the demo; a test enforces that the two
+agree.
 
 ## Architecture
 
 ```mermaid
-flowchart TD
-  UI["Browser workspace"] --> API["Owned-dataset API"]
-  API --> DB["D1: reviews and history"]
-  UI --> W["Worker: MiniLM inference"]
-  W --> CACHE["Device index: IndexedDB"]
-  API --> RULES["Calculations and scope checks"]
-  API --> PAID["Optional OpenAI RAG"]
+flowchart LR
+  UI["Workspace UI (React)"] -->|fetch /api/workspace| API["Worker API: ownership, scope, quote checks"]
+  UI -.->|static demo| ADAPTER["In-browser adapter: same contract, localStorage"]
+  API --> CORE["Shared analytics: lib/reviewlens"]
+  ADAPTER --> CORE
+  API --> DB[("D1: reviews, answers")]
+  API -->|opt-in, user's key| OPENAI["OpenAI embeddings and generation"]
 ```
 
-React/Vinext + TypeScript; Cloudflare-compatible server; D1 prepared statements. On-device
-inference uses Transformers.js 3.8.1, quantized MiniLM and 384-dimension vectors in a
-dedicated module worker; single-threaded WebAssembly avoids a WebGPU requirement.
+React and TypeScript on a Cloudflare Worker with D1. Ingestion, parsing, calculations and
+filter validation live in `lib/reviewlens/` and are shared by the Worker and the static demo.
+Deploying the full app needs a trusted identity gateway (`IDENTITY_GATEWAY`; without it the
+API returns 503 rather than trust a client-supplied header), the D1 binding `DB`, and
+`KEY_ENCRYPTION_SECRET` for optional key storage. Migrations are append-only.
 
-The server never trusts the browser's ranking. It re-filters candidates to the owned, scoped
-set and accepts only exact substrings of owned review text — the client proposes, the server
-decides. OpenAI's 256-dimension vectors never enter the device index. Every control and the
-test that proves it is in the [AI risk assessment](docs/delivery/ai-risk-assessment.md).
+## Limits
 
-**Deployment** requires a trusted identity gateway, D1 binding `DB`, and `IDENTITY_GATEWAY`
-set. Without that binding the API returns 503 rather than trusting a client-supplied identity
-header — a [documented risk turned into a control](docs/delivery/decision-log.md).
-`KEY_ENCRYPTION_SECRET` is needed for optional provider-key storage. Production migrations are
-append-only.
+- Fictional data only. No accuracy, time-saving, adoption or business result is claimed. The
+  product metrics are [defined but not instrumented](docs/case-study.md#success-metrics-defined-not-yet-instrumented).
+- English keyword theme rules miss sarcasm, other languages and unfamiliar domains.
+  Unclassified does not mean positive; coverage is shown with every ranking.
+- Counts are of reviews, not unique people. Comparisons are observational, not causal.
+- 2,000 reviews per dataset, 20 datasets, 2 MB per file; the design deliberately stops there
+  ([DEC-07](docs/decisions.md#dec-07)).
+- The full app is single-tenant until identity is authenticated, not just declared
+  ([ISS-01](docs/risks.md#issues)).
 
-## Scope and limits
+## Provenance
 
-- 20 datasets/user; 2,000 reviews/dataset; 2 MB/file; 6,000 characters/review. The design
-  [deliberately does not scale past that](docs/delivery/decision-log.md), and says where it
-  breaks.
-- English feature rules can miss unfamiliar topics, sarcasm and nuance. **Unclassified does
-  not mean positive.**
-- Semantic similarity is not confidence. The 0.30 cutoff is an uncalibrated heuristic.
-- Reviews and history remain on the server; local caches additionally hold passages and
-  vectors. This is not a wholly offline app.
-- Counts represent reviews, not unique people. Comparisons do not establish causation.
-- No enterprise SLA, backup-restore UI or organisation billing is claimed.
+Built August–September 2026 in a hosted Codex sandbox without version control, then exported
+to GitHub on 2026-09-11 as one commit. That is why the history opens with 25,000 lines and some
+decisions predate the repository. Every change since has been reviewable here. Later fixes were
+made with Claude. [Who did what](docs/case-study.md#ownership).
 
 ## Documentation
 
-**Delivery** — [index](docs/delivery/README.md) · [**narrative**](docs/delivery/narrative.md) ·
-[**semantic result**](docs/delivery/evaluation-semantic-result.md) ·
-[**load postmortem**](docs/delivery/postmortem-device-model-load.md) ·
-[launch readiness](docs/delivery/launch-readiness-review.md) ·
-[evaluation](docs/delivery/evaluation.md) ·
-[AI risk assessment](docs/delivery/ai-risk-assessment.md) ·
-[decision log](docs/delivery/decision-log.md) · [RAID log](docs/delivery/raid-log.md) ·
-[program plan](docs/delivery/program-plan.md) · [metrics](docs/delivery/metrics.md) ·
-[release gates](docs/delivery/release-gates.md) ·
-[postmortem](docs/delivery/postmortem-rating-defect.md) ·
-[on-device UAT](docs/delivery/uat-on-device.md)
-
-**Product** — [case study](docs/product-case-study.md) · [demo script](docs/demo-script.md) ·
-[release notes](docs/release-notes.md)
-
-**Project** — [security](SECURITY.md) · [contributing](CONTRIBUTING.md) ·
-[third-party notices](THIRD_PARTY_NOTICES.md) · [licence](LICENSE)
+[Case study](docs/case-study.md) · [Evaluation](docs/evaluation.md) ·
+[Decisions](docs/decisions.md) · [Postmortems](docs/postmortems.md) ·
+[Risks and controls](docs/risks.md) · [Security](SECURITY.md) ·
+[Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) ·
+[Licence](LICENSE)
