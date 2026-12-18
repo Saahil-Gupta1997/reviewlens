@@ -20,7 +20,10 @@ import {
 
 // P is the retriever shipped after the study (DEC-14). It was not pre-registered and plays no
 // part in the decision; it is scored so the shipped change is measured, not assumed.
+// OAI (hosted embeddings, as the app's AI mode retrieves) is written by eval-answers.mjs and
+// is likewise exploratory: scored when present, never a candidate.
 const SYSTEMS = ["S0", "S1", "D1", "D2", "D3", "H1", "H2", "H3", "R", "P"];
+if (existsSync(`${DIR}/runs/OAI.json`)) SYSTEMS.push("OAI");
 const CANDIDATES = ["D1", "D2", "D3", "H1", "H2", "H3", "R"];
 const BAR = {
   minGain: 0.05,
@@ -81,7 +84,9 @@ for (const s of SYSTEMS) {
 // Threshold: 10th percentile of top-result scores on answerable dev questions. S0 abstains by
 // returning nothing; a hybrid abstains only when both of its components would.
 const thresholds = {};
-for (const s of ["S1", "D1", "D2", "D3", "R"])
+for (const s of ["S1", "D1", "D2", "D3", "R", "OAI"].filter((s) =>
+  SYSTEMS.includes(s),
+))
   thresholds[s] = percentile(
     sets.devAnswerable.map((q) => top(s, q) ?? -Infinity),
     10,
@@ -296,6 +301,7 @@ const desc = {
   H3: "BM25 + bge-small",
   R: `${H} + reranker`,
   P: "Shipped since DEC-14: BM25 + product rules (after the decision)",
+  OAI: "Hosted text-embedding-3-small, as the AI mode retrieves (exploratory)",
 };
 const lines = [];
 const p = (s = "") => lines.push(s);

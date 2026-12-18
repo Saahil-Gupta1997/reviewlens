@@ -2,13 +2,19 @@
 // shipped prompt and the shipped quote check (lib/reviewlens/rag.ts).
 //
 // Every model gets the same evidence: the top 8 reviews from one fixed retriever, so
-// differences come from the model, not from retrieval. Works with any OpenAI-compatible
-// Chat Completions endpoint: OpenAI with your own key, or an open model served locally
-// (for example Ollama at http://127.0.0.1:11434/v1, which needs no key).
+// differences come from the model, not from retrieval. By default that retriever is the one
+// the app's AI mode uses: OpenAI text-embedding-3-small at 256 dimensions, cosine similarity
+// over each review's text (app/api/workspace/route.ts). Embeddings are cached in .cache, and
+// the ranking is written to eval/app-reviews/runs/OAI.json (ids and scores only), so hosted
+// embeddings are scored next to the other retrievers. EVAL_RETRIEVER=<run> (S1, P, R…) uses a
+// committed run instead.
+//
+// Works with any OpenAI-compatible endpoint: OpenAI with your own key, or an open model served
+// locally (for example Ollama at http://127.0.0.1:11434/v1, which needs no key).
 //
 //   EVAL_LLM_MODELS=gpt-4.1-mini,gpt-6-luna node scripts/eval-answers.mjs
-//   EVAL_LLM_BASE_URL=http://127.0.0.1:11434/v1 EVAL_LLM_MODELS=qwen3:8b node scripts/eval-answers.mjs
-//   node scripts/eval-answers.mjs --dry-run      # no network: a stub model, to test the harness
+//   EVAL_LLM_BASE_URL=http://127.0.0.1:11434/v1 EVAL_LLM_MODELS=qwen3:8b EVAL_RETRIEVER=P node scripts/eval-answers.mjs
+//   node scripts/eval-answers.mjs --dry-run      # no network: stub embeddings and model
 //
 // The key is read from EVAL_LLM_API_KEY or from .cache/eval/llm-key (git-ignored). It is
 // sent only to EVAL_LLM_BASE_URL and never printed or written anywhere.
@@ -30,7 +36,9 @@ const MODELS = (process.env.EVAL_LLM_MODELS || (DRY ? "stub" : "gpt-4.1-mini"))
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
-const RETRIEVER = process.env.EVAL_RETRIEVER || "S1";
+const RETRIEVER = process.env.EVAL_RETRIEVER || "openai";
+const EMBED_MODEL = process.env.EVAL_EMBED_MODEL || "text-embedding-3-small";
+const EMBED_DIMS = 256; // as the app requests
 const key = DRY
   ? ""
   : process.env.EVAL_LLM_API_KEY ||
@@ -61,10 +69,137 @@ const corpus = new Map(
     (r) => [r.id, r],
   ),
 );
-const run = JSON.parse(
-  await readFile(`${DIR}/runs/${RETRIEVER}.json`, "utf8"),
-).results;
 const test = questions.filter((q) => q.split === "test");
+
+// Stub for --dry-run embeddings: hashed bag of words, so similar texts land near each other.
+function stubVector(text) {
+  const v = new Array(EMBED_DIMS).fill(0);
+  for (const w of text.toLowerCase().match(/[a-z]{3,}/g) || []) {
+    let h = 2166136261;
+    for (const c of w) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    v[(h >>> 0) % EMBED_DIMS] += 1;
+  }
+  return v;
+}
+
+let embedTokens = 0;
+async function embed(texts) {
+  if (DRY) return texts.map(stubVector);
+  const out = [];
+  for (let i = 0; i < texts.length; i += 128) {
+    const input = texts.slice(i, i + 128);
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch(`${BASE}/embeddings`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(key ? { Authorization: `Bearer ${key}` } : {}),
+        },
+        body: JSON.stringify({
+          model: EMBED_MODEL,
+          dimensions: EMBED_DIMS,
+          input,
+        }),
+        signal: AbortSignal.timeout(120000),
+      });
+      if (res.ok) {
+        const j = await res.json();
+        embedTokens += j.usage?.prompt_tokens || 0;
+        const byIndex = new Map(
+          (j.data || []).map((d) => [d.index, d.embedding]),
+        );
+        for (let k = 0; k < input.length; k++) {
+          const v = byIndex.get(k);
+          if (
+            !Array.isArray(v) ||
+            v.length !== EMBED_DIMS ||
+            v.some((x) => typeof x !== "number" || !Number.isFinite(x))
+          )
+            throw Error(`Invalid embedding for input ${i + k}.`);
+          out.push(v);
+        }
+        break;
+      }
+      if ((res.status === 429 || res.status >= 500) && attempt < 4) {
+        await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
+        continue;
+      }
+      throw Error(`Embedding provider returned HTTP ${res.status}.`);
+    }
+    process.stdout.write("e");
+  }
+  return out;
+}
+
+// Same cosine as the server; ties keep corpus order.
+function cosine(a, b) {
+  let dot = 0,
+    na = 0,
+    nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    na += a[i] * a[i];
+    nb += b[i] * b[i];
+  }
+  const norm = Math.sqrt(na * nb);
+  return norm ? dot / norm : 0;
+}
+
+async function embeddingRun() {
+  const docs = [...corpus.values()];
+  const cacheFile = `.cache/eval/answers/embeddings-${DRY ? "stub" : EMBED_MODEL}-${EMBED_DIMS}.json`;
+  let cache = existsSync(cacheFile)
+    ? JSON.parse(await readFile(cacheFile, "utf8"))
+    : null;
+  if (
+    !cache ||
+    cache.reviews.length !== docs.length ||
+    cache.questions.length !== questions.length
+  ) {
+    const reviews = await embed(docs.map((r) => r.text));
+    const qs = await embed(questions.map((q) => q.question));
+    cache = {
+      model: EMBED_MODEL,
+      dims: EMBED_DIMS,
+      reviews,
+      questions: qs,
+      tokens: embedTokens,
+    };
+    await mkdir(".cache/eval/answers", { recursive: true });
+    await writeFile(cacheFile, JSON.stringify(cache));
+    process.stdout.write("\n");
+  }
+  const round = (x) => Math.round(x * 1e5) / 1e5;
+  const results = {};
+  questions.forEach((q, qi) => {
+    results[q.id] = docs
+      .map((r, i) => [r.id, cosine(cache.questions[qi], cache.reviews[i]), i])
+      .sort((x, y) => y[1] - x[1] || x[2] - y[2])
+      .slice(0, 100)
+      .map(([id, score]) => [id, round(score)]);
+  });
+  if (!DRY) {
+    const body = Object.entries(results)
+      .map(([q, list]) => `    ${JSON.stringify(q)}: ${JSON.stringify(list)}`)
+      .join(",\n");
+    await writeFile(
+      `${DIR}/runs/OAI.json`,
+      `{\n  "system": "OAI",\n  "about": ${JSON.stringify(`Hosted embeddings as the app's AI mode uses them: ${EMBED_MODEL}, ${EMBED_DIMS} dimensions, cosine over review text. Exploratory: not pre-registered, and not an in-browser option.`)},\n  "results": {\n${body}\n  }\n}\n`,
+    );
+  }
+  return { results, tokens: cache.tokens };
+}
+
+const retrieval =
+  RETRIEVER === "openai"
+    ? await embeddingRun()
+    : {
+        results: JSON.parse(
+          await readFile(`${DIR}/runs/${RETRIEVER}.json`, "utf8"),
+        ).results,
+        tokens: 0,
+      };
+const run = retrieval.results;
 
 // Stub for --dry-run: quotes the first sentence of the first review, or abstains when the
 // question shares no word with it. Exercises parsing, the quote check and scoring.
@@ -187,7 +322,11 @@ for (const model of MODELS) {
   const summary = {
     model,
     endpoint: DRY ? "stub (dry run)" : new URL(BASE).host,
-    retriever: RETRIEVER,
+    retriever:
+      RETRIEVER === "openai"
+        ? `${DRY ? "stub" : EMBED_MODEL} (${EMBED_DIMS} dimensions), as the app's AI mode`
+        : RETRIEVER,
+    embeddingTokens: retrieval.tokens,
     evidencePerQuestion: RAG_EVIDENCE_LIMIT,
     run: new Date().toISOString().slice(0, 10),
     questions: { answerable: ans.length, absent: abs.length },
