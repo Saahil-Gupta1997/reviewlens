@@ -93,7 +93,11 @@ export function localStore(key = "reviewlens-static-demo-v1"): DemoStore {
   };
 }
 
-const meta = ({ reviews: _reviews, ...d }: StoredDataset): Dataset => d;
+const meta = (d: StoredDataset): Dataset => {
+  const copy: Dataset = { ...d };
+  delete copy.reviews;
+  return copy;
+};
 const newest = <T extends { createdAt: string }>(a: T, b: T) =>
   b.createdAt.localeCompare(a.createdAt);
 

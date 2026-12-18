@@ -32,6 +32,9 @@ jobs:
       - name: Gate 5 - retrieval regression (7-question fixture)
         run: npm run eval
 
+      - name: Static demo builds
+        run: npm run build:static
+
       - name: Publish evaluation report
         if: always()
         uses: actions/upload-artifact@v4
