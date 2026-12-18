@@ -7,6 +7,7 @@ import type {
   Sentiment,
   Answer,
 } from "./types";
+import { bm25Rank } from "./bm25";
 export const METHOD = "rules-v2";
 export const TAXONOMY = [
   {
@@ -339,6 +340,11 @@ export function queryTokens(q: string) {
     (x) => x.length > 2 && !stop.has(x),
   );
 }
+// BM25 over review text (lib/reviewlens/bm25.ts), the retriever measured in the app-reviews
+// study (DEC-14), with two rules the product already had: generic question words ("customers",
+// "reviews", "say"…) are ignored, and a complaint question about a named theme never cites a
+// review whose mention of that theme is positive. It ranks; it does not judge relevance. Ties
+// keep import order, so the same file always yields the same examples.
 export function searchEvidence(
   reviews: Review[],
   question: string,
@@ -347,34 +353,26 @@ export function searchEvidence(
   const themes = TAXONOMY.filter((t) =>
       t.terms.some((term) => hasTerm(question.toLowerCase(), term)),
     ),
-    tokens = queryTokens(question),
-    complaints =
+    complaintsOnly =
+      themes.length > 0 &&
       /\b(complain\w*|negative|dislike|worst|problems?|issues?)\b/i.test(
         question,
       );
-  return (
-    reviews
-      .map((r, i) => ({
-        r,
-        i,
-        score: themes.length
-          ? r.aspects.filter(
-              (a) =>
-                themes.some((t) => t.key === a.key) &&
-                (!complaints || a.sentiment === "negative"),
-            ).length * 4
-          : tokens.reduce(
-              (s, t) => s + (hasTerm(r.text.toLowerCase(), t) ? 1 : 0),
-              0,
-            ),
-      }))
-      .filter((x) => x.score > 0)
-      // Ties keep import order. Review ids are random UUIDs on import, so an id tie-break
-      // made the chosen examples arbitrary and different on every import of the same file.
-      .sort((a, b) => b.score - a.score || a.i - b.i)
-      .slice(0, limit)
-      .map((x) => x.r)
-  );
+  return bm25Rank(
+    reviews,
+    queryTokens(question).join(" "),
+    complaintsOnly ? reviews.length : limit,
+  )
+    .map(([i]) => reviews[i])
+    .filter(
+      (r) =>
+        !complaintsOnly ||
+        !r.aspects.some(
+          (a) =>
+            a.sentiment === "positive" && themes.some((t) => t.key === a.key),
+        ),
+    )
+    .slice(0, limit);
 }
 export function compare(
   reviews: Review[],

@@ -232,7 +232,7 @@ try {
   await sleep(500);
   await ask("What are EU customers saying about login?", "EU");
   await frame(
-    "Scope from plain English: only EU reviews are counted, and every citation is checked.",
+    "Scope from plain English: only EU reviews are searched. Matches not checked as on-topic say so.",
   );
   await click(`el('[role=tab]', 'Compare')`);
   await sleep(600);

@@ -18,7 +18,9 @@ import {
   percentile,
 } from "./eval-lib/study.mjs";
 
-const SYSTEMS = ["S0", "S1", "D1", "D2", "D3", "H1", "H2", "H3", "R"];
+// P is the retriever shipped after the study (DEC-14). It was not pre-registered and plays no
+// part in the decision; it is scored so the shipped change is measured, not assumed.
+const SYSTEMS = ["S0", "S1", "D1", "D2", "D3", "H1", "H2", "H3", "R", "P"];
 const CANDIDATES = ["D1", "D2", "D3", "H1", "H2", "H3", "R"];
 const BAR = {
   minGain: 0.05,
@@ -40,7 +42,9 @@ const runs = Object.fromEntries(
   ),
 );
 const costs = await read(`${DIR}/runs/costs.json`);
-const basic = (await read(`${DIR}/runs/basic-answers.json`)).results;
+const basicNow = (await read(`${DIR}/runs/basic-answers.json`)).results;
+const basicBefore = (await read(`${DIR}/runs/basic-answers-before.json`))
+  .results;
 const agreement = existsSync(`${DIR}/agreement.json`)
   ? await read(`${DIR}/agreement.json`)
   : null;
@@ -83,7 +87,7 @@ for (const s of ["S1", "D1", "D2", "D3", "R"])
     10,
   );
 const abstains = (s, q) => {
-  if (s === "S0") return runs.S0[q.id].length === 0;
+  if (s === "S0" || s === "P") return runs[s][q.id].length === 0;
   if (s.startsWith("H"))
     return abstains("S1", q) && abstains(`D${s.slice(1)}`, q);
   const t = top(s, q);
@@ -255,17 +259,22 @@ const results = {
     [
       ["testAnswerable", sets.testAnswerable],
       ["absent", questions.filter((q) => q.kind === "absent")],
-    ].map(([name, qs]) => [
-      name,
-      {
-        questions: qs.length,
-        statuses: qs.reduce((t, q) => {
+    ].map(([name, qs]) => {
+      const tally = (basic) =>
+        qs.reduce((t, q) => {
           t[basic[q.id].status] = (t[basic[q.id].status] || 0) + 1;
           return t;
-        }, {}),
-        namedNoTheme: qs.filter((q) => !basic[q.id].themes.length).length,
-      },
-    ]),
+        }, {});
+      return [
+        name,
+        {
+          questions: qs.length,
+          before: tally(basicBefore),
+          after: tally(basicNow),
+          namedNoTheme: qs.filter((q) => !basicNow[q.id].themes.length).length,
+        },
+      ];
+    }),
   ),
 };
 await writeFile(`${DIR}/results.json`, JSON.stringify(results, null, 2) + "\n");
@@ -286,6 +295,7 @@ const desc = {
   H2: "BM25 + arctic-xs",
   H3: "BM25 + bge-small",
   R: `${H} + reranker`,
+  P: "Shipped since DEC-14: BM25 + product rules (after the decision)",
 };
 const lines = [];
 const p = (s = "") => lines.push(s);
@@ -378,6 +388,10 @@ for (const s of CANDIDATES) {
   p(
     `| S1 | – | – | ${b.absentAbstained}/${b.absentTotal}, ${b.answerableAnswered}/${b.answerableTotal} | – | 0 | – | – | ${f(cost.S1.queryP50Ms, 1)} / ${f(cost.S1.queryP95Ms, 1)} ms |`,
   );
+  const c = abstention.P;
+  p(
+    `| P | – | – | ${c.absentAbstained}/${c.absentTotal}, ${c.answerableAnswered}/${c.answerableTotal} | – | 0 | – | – | – |`,
+  );
 }
 p();
 p(
@@ -406,26 +420,27 @@ if (Object.keys(strata).length) {
 {
   const b = results.basicAnswerPath;
   const st = (x) =>
-    Object.entries(x.statuses)
+    Object.entries(x)
+      .sort(([k1], [k2]) => k1.localeCompare(k2))
       .map(([k, v]) => `${v} ${k}`)
       .join(", ");
-  p("## The shipped basic answer path");
+  p("## The basic answer path, before and after DEC-14");
   p();
   p(
-    "S0 is only the retriever. This is what the whole basic-mode answer (`answerQuestion`) returns for the same questions, recorded in [runs/basic-answers.json](runs/basic-answers.json).",
+    "The retriever is one part of the basic-mode answer. This is what the whole answer path (`answerQuestion`) returns for the same questions: [before](runs/basic-answers-before.json), at the pre-registration commit, and [after](runs/basic-answers.json) the retriever switch and the status fix.",
   );
   p();
-  p("| Questions | Statuses returned | Named no known theme |");
+  p("| Questions | Before | After |");
   p("| --- | --- | --- |");
   p(
-    `| ${b.testAnswerable.questions} answerable (test) | ${st(b.testAnswerable)} | ${b.testAnswerable.namedNoTheme} |`,
+    `| ${b.testAnswerable.questions} answerable (test) | ${st(b.testAnswerable.before)} | ${st(b.testAnswerable.after)} |`,
   );
   p(
-    `| ${b.absent.questions} absent (dev and test) | ${st(b.absent)} | ${b.absent.namedNoTheme} |`,
+    `| ${b.absent.questions} absent (dev and test) | ${st(b.absent.before)} | ${st(b.absent.after)} |`,
   );
   p();
   p(
-    'When a question names no theme in the taxonomy, the answer path falls back to shared words, and three or more matching reviews are labelled `supported`. Generic words such as "users" or "think" are enough.',
+    `Before, a question that names no taxonomy theme fell back to shared words, and three or more matching reviews were labelled \`supported\`; words such as "users" were enough. After, \`supported\` needs at least three cited reviews classified under a theme the question names. ${b.testAnswerable.namedNoTheme} of the ${b.testAnswerable.questions} answerable test questions name no theme, so their answers are \`limited\`: the evidence is shown, but nothing checks that it is on topic.`,
   );
   p();
 }
@@ -436,7 +451,7 @@ p(
     Object.entries(thresholds)
       .map(([s, t]) => `${s} ${f(t, 3)}`)
       .join(", ") +
-    ". S0 abstains only by returning nothing; a hybrid only when both its parts would.",
+    ". S0 and P abstain only by returning nothing; a hybrid only when both its parts would.",
 );
 p();
 await writeFile(`${DIR}/REPORT.md`, lines.join("\n"));

@@ -25,6 +25,7 @@ Means with 95% percentile-bootstrap intervals over questions (10,000 resamples).
 | H2 | BM25 + arctic-xs | 0.604 (0.510 to 0.695) | +0.191 (0.111 to 0.274) | 0.591 | 0.205 | 0.751 | 0.568 |
 | H3 | BM25 + bge-small | 0.654 (0.567 to 0.738) | +0.242 (0.173 to 0.317) | 0.635 | 0.218 | 0.801 | 0.604 |
 | R | H3 + reranker | 0.687 (0.606 to 0.766) | +0.274 (0.199 to 0.352) | 0.683 | 0.218 | 0.868 | 0.656 |
+| P | Shipped since DEC-14: BM25 + product rules (after the decision) | 0.597 (0.502 to 0.690) | +0.184 (0.106 to 0.267) | 0.574 | 0.198 | 0.764 | 0.544 |
 
 ## Every system against the bar
 
@@ -41,6 +42,7 @@ Only the candidate is tested for the decision. This table is descriptive.
 | R | yes | yes | **no** 6/6, 30/46 | **no** | 58.6 MB | 2.3 s | 152.5 s | 5572 / 9771 ms |
 | S0 | – | – | 0/6, 46/46 | – | 0 | – | – | – |
 | S1 | – | – | 4/6, 46/46 | – | 0 | – | – | 0.1 / 0.3 ms |
+| P | – | – | 1/6, 46/46 | – | 0 | – | – | – |
 
 Downloads count model and tokenizer files only, as pre-registered. The Transformers.js runtime adds 22.5 MB once for any on-device model. Embedding time is the median of three timed runs over all 1560 reviews, scaled to 2,000. Query latency is each question's median of three runs, then p50 and p95 over all 74 questions. Hybrid latency adds BM25's; R adds reranking to H3.
 
@@ -50,28 +52,28 @@ Machine: AMD Ryzen 7 6800H with Radeon Graphics, 16 logical cores, 15 GB, Window
 
 Lexical overlap is the share of a question's relevant reviews that contain at least one of its stemmed content words. The groups are too small for decisions.
 
-| Stratum | Questions | S0 | S1 | D1 | D2 | D3 | H1 | H2 | H3 | R |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| overlap: low | 16 | 0.40 | 0.39 | 0.56 | 0.57 | 0.64 | 0.49 | 0.52 | 0.54 | 0.58 |
-| overlap: mid | 16 | 0.45 | 0.64 | 0.55 | 0.55 | 0.61 | 0.63 | 0.63 | 0.67 | 0.74 |
-| overlap: high | 14 | 0.38 | 0.67 | 0.69 | 0.62 | 0.75 | 0.78 | 0.68 | 0.76 | 0.74 |
-| polarity: neg | 20 | 0.33 | 0.49 | 0.61 | 0.63 | 0.69 | 0.57 | 0.57 | 0.61 | 0.66 |
-| polarity: pos | 3 | 0.11 | 0.15 | 0.24 | 0.28 | 0.21 | 0.23 | 0.27 | 0.21 | 0.22 |
-| polarity: any | 23 | 0.53 | 0.68 | 0.63 | 0.57 | 0.70 | 0.73 | 0.68 | 0.75 | 0.77 |
-| single topic | 43 | 0.41 | 0.58 | 0.61 | 0.59 | 0.67 | 0.64 | 0.63 | 0.67 | 0.69 |
-| multi topic | 3 | 0.38 | 0.31 | 0.35 | 0.35 | 0.56 | 0.44 | 0.30 | 0.47 | 0.59 |
+| Stratum | Questions | S0 | S1 | D1 | D2 | D3 | H1 | H2 | H3 | R | P |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| overlap: low | 16 | 0.40 | 0.39 | 0.56 | 0.57 | 0.64 | 0.49 | 0.52 | 0.54 | 0.58 | 0.44 |
+| overlap: mid | 16 | 0.45 | 0.64 | 0.55 | 0.55 | 0.61 | 0.63 | 0.63 | 0.67 | 0.74 | 0.64 |
+| overlap: high | 14 | 0.38 | 0.67 | 0.69 | 0.62 | 0.75 | 0.78 | 0.68 | 0.76 | 0.74 | 0.72 |
+| polarity: neg | 20 | 0.33 | 0.49 | 0.61 | 0.63 | 0.69 | 0.57 | 0.57 | 0.61 | 0.66 | 0.53 |
+| polarity: pos | 3 | 0.11 | 0.15 | 0.24 | 0.28 | 0.21 | 0.23 | 0.27 | 0.21 | 0.22 | 0.15 |
+| polarity: any | 23 | 0.53 | 0.68 | 0.63 | 0.57 | 0.70 | 0.73 | 0.68 | 0.75 | 0.77 | 0.71 |
+| single topic | 43 | 0.41 | 0.58 | 0.61 | 0.59 | 0.67 | 0.64 | 0.63 | 0.67 | 0.69 | 0.61 |
+| multi topic | 3 | 0.38 | 0.31 | 0.35 | 0.35 | 0.56 | 0.44 | 0.30 | 0.47 | 0.59 | 0.33 |
 
-## The shipped basic answer path
+## The basic answer path, before and after DEC-14
 
-S0 is only the retriever. This is what the whole basic-mode answer (`answerQuestion`) returns for the same questions, recorded in [runs/basic-answers.json](runs/basic-answers.json).
+The retriever is one part of the basic-mode answer. This is what the whole answer path (`answerQuestion`) returns for the same questions: [before](runs/basic-answers-before.json), at the pre-registration commit, and [after](runs/basic-answers.json) the retriever switch and the status fix.
 
-| Questions | Statuses returned | Named no known theme |
+| Questions | Before | After |
 | --- | --- | --- |
-| 46 answerable (test) | 44 supported, 2 clarify | 35 |
-| 8 absent (dev and test) | 1 clarify, 6 supported, 1 limited | 7 |
+| 46 answerable (test) | 2 clarify, 44 supported | 36 limited, 10 supported |
+| 8 absent (dev and test) | 1 clarify, 1 limited, 6 supported | 8 limited |
 
-When a question names no theme in the taxonomy, the answer path falls back to shared words, and three or more matching reviews are labelled `supported`. Generic words such as "users" or "think" are enough.
+Before, a question that names no taxonomy theme fell back to shared words, and three or more matching reviews were labelled `supported`; words such as "users" were enough. After, `supported` needs at least three cited reviews classified under a theme the question names. 35 of the 46 answerable test questions name no theme, so their answers are `limited`: the evidence is shown, but nothing checks that it is on topic.
 
 ## Abstention thresholds
 
-10th percentile of each system's top score on answerable dev questions: S1 6.349, D1 0.543, D2 0.641, D3 0.692, R -1.705. S0 abstains only by returning nothing; a hybrid only when both its parts would.
+10th percentile of each system's top score on answerable dev questions: S1 6.349, D1 0.543, D2 0.641, D3 0.692, R -1.705. S0 and P abstain only by returning nothing; a hybrid only when both its parts would.

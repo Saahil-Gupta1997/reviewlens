@@ -13,6 +13,7 @@ import {
   verifiedFindings,
   RAG_SYSTEM_PROMPT,
 } from "../work/rag.mjs";
+import { bm25Rank, bm25Tokens } from "../work/bm25.mjs";
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
@@ -136,4 +137,34 @@ test("rag: the shared request is the shipped prompt, and only exact quotes survi
     verifiedFindings({ findings: Array(7).fill(good) }, evidence).length,
     5,
   );
+});
+
+test("the shipped BM25 ranks and scores exactly like the evaluated one", () => {
+  // The product's copy (lib/reviewlens/bm25.ts) must be the system the study measured.
+  const words =
+    "sync push mail account crash crashes crashing slow fast imap gmail battery drains " +
+    "draining notification notifications folder folders the a is not great terrible works";
+  const vocab = words.split(" ");
+  let seed = 7;
+  const rand = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+  const docs = Array.from({ length: 300 }, (_, i) => ({
+    id: `d${i}`,
+    text: Array.from(
+      { length: 3 + Math.floor(rand() * 25) },
+      () => vocab[Math.floor(rand() * vocab.length)],
+    ).join(" "),
+  }));
+  const evaluated = createBM25(docs);
+  for (const q of [
+    "Why does sync crash?",
+    "battery draining notifications",
+    "gmail imap folders slow",
+    "the a is",
+    "nothing matches zebra",
+  ]) {
+    assert.deepEqual(bm25Tokens(q), tokens(q), q);
+    const want = evaluated(q, 100);
+    const got = bm25Rank(docs, q, 100).map(([i, s]) => [docs[i].id, s]);
+    assert.deepEqual(got, want, q);
+  }
 });

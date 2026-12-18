@@ -10,6 +10,7 @@ for (const name of [
   "provider-errors",
   "browser-api",
   "rag",
+  "bm25",
 ])
   await build({
     entryPoints: [`lib/reviewlens/${name}.ts`],
