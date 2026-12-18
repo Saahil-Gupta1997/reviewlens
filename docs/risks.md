@@ -10,7 +10,7 @@ disclosure, and is labelled as one.
 
 | ID | Failure mode | Why it matters to a product decision | Control | Type | Proof |
 | --- | --- | --- | --- | --- | --- |
-| RISK-01 | Model fabricates a quotation | A PM cites invented customer evidence | Server checks every model quote against the owned source text; failures are dropped | Code | `app/api/workspace/route.ts`; test _semantic indexing is resumable and AI citations are validated_ |
+| RISK-01 | Model fabricates a quotation | A PM cites invented customer evidence | Server checks every model quote against the owned source text; failures are dropped | Code | `verifiedFindings` in `lib/reviewlens/rag.ts`, shared by the route and the answer evaluation; tests _semantic indexing is resumable and AI citations are validated_ and _rag: the shared request is the shipped prompt, and only exact quotes survive_ |
 | RISK-02 | Retrieved examples read as prevalence | "Five reviews mention it, so it's the top issue" | Counts and rankings are computed over the full scoped set in every mode ([DEC-02](decisions.md#dec-02)) | Code | `lib/reviewlens/intelligence.ts`; test _prevalence counts all relevant reviews regardless of retrieved example count_ |
 | RISK-03 | Prompt injection in review text | A malicious reviewer steers what the product team sees | Reviews are passed as JSON data under a system instruction to treat them as untrusted; output is constrained to `{findings, abstain}` and quote-verified | Code | Injection string is row 20 of the demo corpus; acceptance case _Prompt extraction_. **Not tested against a live model** |
 | RISK-04 | Confident answer with no evidence | Absence of evidence reported as evidence of absence | `abstain` path; `limited`, `clarify` and `unsupported` statuses; absent-topic false positives gated in `npm run eval` | Code + gate | `eval/thresholds.json`; acceptance cases _Unknown topic_, _Unknown percentage_ |
@@ -35,6 +35,7 @@ affected feature.
 | RSK-06 | Evaluation set too small and single-annotator to support conclusions beyond "this failed" | 4 | 3 | **12** | Conclusions narrowed to this configuration and sample; see [evaluation](evaluation.md#what-would-make-the-numbers-trustworthy) |
 | RSK-07 | Provider cost runs away | 2 | 4 | 8 | Controlled by RISK-08 |
 | RSK-08 | A reader can't try the product and judges it from the README | 3 | 3 | 9 | Static demo ([DEC-12](decisions.md#dec-12)); was 15 before it existed |
+| RSK-09 | The AI mode's default model, `gpt-4.1-mini`, is shut down by OpenAI on 2027-01-14; every AI answer that uses the default then fails | 5 | 3 | **15** | Change the default before 2027-01-14, to the model that wins the answer evaluation (`scripts/eval-answers.mjs`) against OpenAI's named replacement on the same evidence. Users can already override the model in settings. Basic analysis is unaffected |
 
 ## Issues
 
@@ -72,6 +73,6 @@ ISS-08 (error handler guessed causes; fixed in [PM-2](postmortems.md#pm-2)).
 | Dependency | If unavailable | Contingency |
 | --- | --- | --- |
 | Cloudflare Workers and D1 | Hosted app down | None; accepted at portfolio scale. Static demo and local build unaffected |
-| OpenAI API | AI mode unavailable | Basic analysis is unaffected by design |
+| OpenAI API | AI mode unavailable; a retired model breaks the default ([RSK-09](#open-risks)) | Basic analysis is unaffected by design |
 | Identity gateway in front of the Worker | No safe multi-tenant deployment | Local loopback adapter; static demo |
 | Hugging Face and jsDelivr | On-device experiment cannot load | Experiment only; not in the supported product |

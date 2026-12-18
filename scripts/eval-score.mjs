@@ -40,6 +40,7 @@ const runs = Object.fromEntries(
   ),
 );
 const costs = await read(`${DIR}/runs/costs.json`);
+const basic = (await read(`${DIR}/runs/basic-answers.json`)).results;
 const agreement = existsSync(`${DIR}/agreement.json`)
   ? await read(`${DIR}/agreement.json`)
   : null;
@@ -216,6 +217,14 @@ const results = {
     devAnswerable: sets.devAnswerable.length,
     testAnswerable: sets.testAnswerable.length,
     testAbsent: sets.testAbsent.length,
+    relevantPerTestQuestion: {
+      min: Math.min(...sets.testAnswerable.map((q) => q.relevant.size)),
+      median: percentile(
+        sets.testAnswerable.map((q) => q.relevant.size),
+        50,
+      ),
+      max: Math.max(...sets.testAnswerable.map((q) => q.relevant.size)),
+    },
   },
   labels: {
     file: "labels-claude.tsv",
@@ -242,6 +251,22 @@ const results = {
           .join(", ")}: the cut stands.`
     : "No in-browser system meets the cost bounds (B4): the cut stands.",
   strata,
+  basicAnswerPath: Object.fromEntries(
+    [
+      ["testAnswerable", sets.testAnswerable],
+      ["absent", questions.filter((q) => q.kind === "absent")],
+    ].map(([name, qs]) => [
+      name,
+      {
+        questions: qs.length,
+        statuses: qs.reduce((t, q) => {
+          t[basic[q.id].status] = (t[basic[q.id].status] || 0) + 1;
+          return t;
+        }, {}),
+        namedNoTheme: qs.filter((q) => !basic[q.id].themes.length).length,
+      },
+    ]),
+  ),
 };
 await writeFile(`${DIR}/results.json`, JSON.stringify(results, null, 2) + "\n");
 
@@ -310,9 +335,12 @@ if (candidate) {
 p();
 p(`## Quality on test (${sets.testAnswerable.length} answerable questions)`);
 p();
-p(
-  "Means with 95% percentile-bootstrap intervals over questions (10,000 resamples). Δ is the paired difference from S0.",
-);
+{
+  const r = results.questions.relevantPerTestQuestion;
+  p(
+    `Means with 95% percentile-bootstrap intervals over questions (10,000 resamples). Δ is the paired difference from S0. Relevant reviews per question: median ${r.median}, range ${r.min}–${r.max}.`,
+  );
+}
 p();
 p(
   "| System | | nDCG@10 | Δ nDCG@10 vs S0 | P@5 | Recall@30 | MRR@10 | Dev nDCG@10 |",
@@ -373,6 +401,32 @@ if (Object.keys(strata).length) {
     p(
       `| ${g} | ${row.questions} | ${SYSTEMS.map((s) => f(row[s], 2)).join(" | ")} |`,
     );
+  p();
+}
+{
+  const b = results.basicAnswerPath;
+  const st = (x) =>
+    Object.entries(x.statuses)
+      .map(([k, v]) => `${v} ${k}`)
+      .join(", ");
+  p("## The shipped basic answer path");
+  p();
+  p(
+    "S0 is only the retriever. This is what the whole basic-mode answer (`answerQuestion`) returns for the same questions, recorded in [runs/basic-answers.json](runs/basic-answers.json).",
+  );
+  p();
+  p("| Questions | Statuses returned | Named no known theme |");
+  p("| --- | --- | --- |");
+  p(
+    `| ${b.testAnswerable.questions} answerable (test) | ${st(b.testAnswerable)} | ${b.testAnswerable.namedNoTheme} |`,
+  );
+  p(
+    `| ${b.absent.questions} absent (dev and test) | ${st(b.absent)} | ${b.absent.namedNoTheme} |`,
+  );
+  p();
+  p(
+    'When a question names no theme in the taxonomy, the answer path falls back to shared words, and three or more matching reviews are labelled `supported`. Generic words such as "users" or "think" are enough.',
+  );
   p();
 }
 p("## Abstention thresholds");

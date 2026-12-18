@@ -1,0 +1,411 @@
+{
+  "about": "answerQuestion(reviews, question) from lib/reviewlens/intelligence.ts, unchanged: the shipped basic-mode answer. themes lists the taxonomy themes the question names; none means evidence was found by shared words only.",
+  "results": {
+    "q01": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q02": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q03": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q04": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q05": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q06": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q07": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "login",
+        "export"
+      ]
+    },
+    "q08": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q09": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "connectivity"
+      ]
+    },
+    "q10": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "support"
+      ]
+    },
+    "q11": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "support"
+      ]
+    },
+    "q12": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q13": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q14": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q15": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q16": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q17": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q18": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q19": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "reliability"
+      ]
+    },
+    "q20": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "performance"
+      ]
+    },
+    "q21": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "battery"
+      ]
+    },
+    "q22": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q23": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "performance"
+      ]
+    },
+    "q24": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "performance"
+      ]
+    },
+    "q25": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "usability"
+      ]
+    },
+    "q26": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q27": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q28": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "usability"
+      ]
+    },
+    "q29": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "usability"
+      ]
+    },
+    "q30": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q31": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q32": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q33": {
+      "status": "clarify",
+      "citations": 0,
+      "themes": []
+    },
+    "q34": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q35": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q36": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q37": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q38": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q39": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q40": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q41": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q42": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q43": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q44": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q45": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q46": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "quality"
+      ]
+    },
+    "q47": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q48": {
+      "status": "clarify",
+      "citations": 0,
+      "themes": []
+    },
+    "q49": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q50": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "reliability"
+      ]
+    },
+    "q51": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q52": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q53": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q54": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q55": {
+      "status": "clarify",
+      "citations": 0,
+      "themes": []
+    },
+    "q56": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q57": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q58": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "q59": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "performance",
+        "export"
+      ]
+    },
+    "q60": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "a01": {
+      "status": "supported",
+      "citations": 4,
+      "themes": [
+        "price"
+      ]
+    },
+    "a02": {
+      "status": "clarify",
+      "citations": 0,
+      "themes": []
+    },
+    "a03": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "a04": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "a05": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "a06": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "a07": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "a08": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "a09": {
+      "status": "limited",
+      "citations": 1,
+      "themes": []
+    },
+    "a10": {
+      "status": "supported",
+      "citations": 4,
+      "themes": [
+        "billing"
+      ]
+    },
+    "a11": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "a12": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "a13": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    },
+    "a14": {
+      "status": "supported",
+      "citations": 8,
+      "themes": []
+    }
+  }
+}

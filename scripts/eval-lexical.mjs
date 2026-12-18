@@ -1,8 +1,9 @@
 // Runs the two keyword systems of the app-reviews study over all 74 questions:
 //   S0  the shipped retriever, searchEvidence from lib/reviewlens/intelligence.ts, unchanged
 //   S1  BM25 (scripts/eval-lib/bm25.mjs)
-// Run scripts/eval-corpus.mjs first. Writes eval/app-reviews/runs/S0.json and S1.json:
-// review ids and scores only, never review text.
+// and records what the shipped basic answer path (answerQuestion) says to each question.
+// Run scripts/eval-corpus.mjs first. Writes eval/app-reviews/runs/S0.json, S1.json and
+// basic-answers.json: review ids, scores and statuses only, never review text.
 import { build } from "esbuild";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
@@ -27,9 +28,8 @@ await build({
   outfile: bundle,
   logLevel: "silent",
 });
-const { classifyAspects, searchEvidence } = await import(
-  pathToFileURL(bundle).href
-);
+const { answerQuestion, classifyAspects, searchEvidence, TAXONOMY, hasTerm } =
+  await import(pathToFileURL(bundle).href);
 
 // Reviews as the app builds them on import (lib/reviewlens/ingest.ts), in corpus order.
 const reviews = corpus.map((r) => ({
@@ -84,3 +84,34 @@ for (const run of Object.values(runs)) {
     `${run.system}: ${questions.length} questions, ${empty} with no results`,
   );
 }
+
+// The whole basic answer path, not only its retriever: status and citation count per question.
+const basic = Object.fromEntries(
+  questions.map((q) => {
+    const a = answerQuestion(reviews, q.question);
+    const themes = TAXONOMY.filter((t) =>
+      t.terms.some((term) => hasTerm(q.question.toLowerCase(), term)),
+    ).map((t) => t.key);
+    return [
+      q.id,
+      { status: a.status, citations: (a.citations || []).length, themes },
+    ];
+  }),
+);
+await writeFile(
+  `${DIR}/runs/basic-answers.json`,
+  JSON.stringify(
+    {
+      about:
+        "answerQuestion(reviews, question) from lib/reviewlens/intelligence.ts, unchanged: the shipped basic-mode answer. themes lists the taxonomy themes the question names; none means evidence was found by shared words only.",
+      results: basic,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+console.log(
+  "basic answers: statuses recorded for",
+  questions.length,
+  "questions",
+);
