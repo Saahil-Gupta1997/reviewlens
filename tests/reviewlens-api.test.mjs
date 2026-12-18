@@ -340,9 +340,50 @@ test("semantic indexing is resumable and AI citations are validated", async () =
   assert.equal(a.body.findings.length, 1);
   assert.ok(a.body.citations.every((r) => r.region === "EU"));
   assert.equal(a.body.model, "gpt-4.1-mini");
+  assert.equal(a.body.status, "interpreted");
   const usage = (await request()).body.usage;
   assert.ok(usage.input_tokens >= 140);
   assert.equal(usage.output_tokens, 30);
+});
+test("a verified quote never makes a model claim 'supported'", async () => {
+  // The quote is real; the claim contradicts it. Quote verification passes, so the
+  // answer must say only what was checked: the quote, not the claim.
+  provider
+    .intercept({ path: "/v1/chat/completions", method: "POST" })
+    .reply(200, (options) => {
+      const input = JSON.parse(JSON.parse(options.body).messages[1].content),
+        r = input.reviews.find((x) => /login/i.test(x.text)) || input.reviews[0];
+      return {
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                findings: [
+                  {
+                    reviewId: r.id,
+                    quote: r.text,
+                    claim: "Customers are delighted with how reliable login is.",
+                  },
+                ],
+              }),
+            },
+          },
+        ],
+        usage: { prompt_tokens: 100, completion_tokens: 30 },
+      };
+    });
+  const a = await request({
+    action: "ask",
+    datasetId: id,
+    question: "What are EU customers saying about login?",
+    useAI: true,
+  });
+  assert.equal(a.status, 200);
+  assert.equal(a.body.findings.length, 1, "the quote itself is genuine");
+  assert.notEqual(a.body.status, "supported");
+  assert.equal(a.body.status, "interpreted");
+  assert.match(a.body.summary, /has not been checked/);
+  assert.doesNotMatch(a.body.summary, /supported review examples/);
 });
 test("daily budget blocks provider requests before an external call", async () => {
   await db

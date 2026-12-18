@@ -1094,7 +1094,9 @@ export default function Workspace() {
                         >
                           {answer.status === "supported"
                             ? "Evidence available"
-                            : answer.status === "clarify"
+                            : answer.status === "interpreted"
+                              ? "Quotes verified · claims not checked"
+                              : answer.status === "clarify"
                               ? "Clarification needed"
                               : answer.status === "unsupported"
                                 ? "Outside supported scope"

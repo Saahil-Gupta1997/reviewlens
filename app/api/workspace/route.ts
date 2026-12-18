@@ -583,9 +583,12 @@ export async function POST(request: Request) {
           ...a,
           model: cfg.model,
           intent: "Semantic review evidence",
-          status: valid.length ? "supported" : "limited",
+          // A quote that exists in the source is not a claim that the source supports.
+          // Same root cause as the rating defect: confidence must come from what was
+          // verified. Only the quote is verified here, so this is never "supported".
+          status: valid.length ? "interpreted" : "limited",
           summary: valid.length
-            ? `AI found ${valid.length} supported review examples in ${scoped.length} scoped reviews.`
+            ? `AI proposed ${valid.length} findings from ${scoped.length} scoped reviews. Every quote matches its source review exactly; whether each quote supports the AI's claim has not been checked.`
             : "The retrieved reviews do not provide enough evidence to answer this question.",
           findings: valid.map((f: any) => ({
             text: f.claim.slice(0, 600) + " — “" + f.quote.slice(0, 600) + "”",

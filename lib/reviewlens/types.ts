@@ -63,7 +63,13 @@ export type Answer = {
   id: string;
   question: string;
   intent: string;
-  status: "supported" | "limited" | "clarify" | "unsupported";
+  /**
+   * What was verified, not which code path ran.
+   * supported: the number or quoted text was produced or matched by code.
+   * interpreted: quotes match source text exactly, but the model-written claims
+   *   about them have not been checked (generation faithfulness is unmeasured).
+   */
+  status: "supported" | "interpreted" | "limited" | "clarify" | "unsupported";
   summary: string;
   findings: Finding[];
   citations: Review[];
