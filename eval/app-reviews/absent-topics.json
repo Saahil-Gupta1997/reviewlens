@@ -1,0 +1,40 @@
+{
+  "version": "absent-topics-v1",
+  "rule": "A review touches an absent question if it says something about the feature or subject the question asks about, even when the app doesn't have it (asking for it counts). Mentions of a different feature that shares a word don't count.",
+  "method": "Recorded while tagging, then checked with a keyword sweep per question over all 1,560 reviews, read by hand. Both done before any retriever ran on this corpus.",
+  "converted": {
+    "a04": {
+      "relevant": ["r278223"],
+      "note": "Asks for save to Dropbox."
+    },
+    "a05": {
+      "relevant": ["r278776", "r279503"],
+      "note": "Both ask for scheduled send. Reviews about sync schedules (r278435, r279364) don't count."
+    },
+    "a06": {
+      "relevant": ["r278002", "r278866"],
+      "note": "Calendar integration: sharing an email to a calendar app; calendar items don't open. There is no built-in calendar, as with a07. r278751 mentions calendar access only as a permission and doesn't count."
+    },
+    "a07": {
+      "relevant": ["r278222", "r278257", "r278918"],
+      "note": "Ask for Android Wear support or report Wear notification behaviour."
+    },
+    "a08": {
+      "relevant": ["r279288", "r279304", "r279390", "r279411"],
+      "note": "Read receipts: one reports them broken, one praises them over Gmail, two (same author) list receipts among valued features."
+    }
+  },
+  "dropped": {
+    "a01": "False premise that overlaps a codebook tag: K-9 has no subscription, and price talk ('it's free', 'I'd pay for this') is spread across the open-free tag, which also covers licence and privacy. A relevant set can't be built from the labels without new labelling. It is a dev question, so dropping it changes no test result."
+  },
+  "stillAbsent": {
+    "a02": "No review mentions video calls (r278316's 'calls' are phone calls to a provider).",
+    "a03": "Two reviews ask for quick-reply templates (r278549, r279464); neither is about AI-written suggestions.",
+    "a09": "Lexical trap: r278100 says the app 'doesn't deliver' emails; the question is about parcel deliveries.",
+    "a10": "No mention.",
+    "a11": "No mention (r279099's 'cryptography app' is an OpenPGP provider).",
+    "a12": "No mention.",
+    "a13": "No mention (r279373 says the icon looks like a game's).",
+    "a14": "No mention."
+  }
+}
