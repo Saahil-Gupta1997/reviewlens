@@ -36,7 +36,7 @@ A portfolio project by **Saahil Gupta** for AI product and technical program man
 ## What the evaluation shows
 
 1,560 real app reviews, 73 questions, bar written before any system ran. Test split, 95%
-intervals in brackets. **Provisional** until the author's blind labels give an agreement score.
+intervals in brackets. Labels checked blind on 100 reviews: κ 0.86.
 
 | Retriever | nDCG@10 | vs shipped | Index 2,000 reviews in-browser | Outcome |
 | --- | --- | --- | --- | --- |

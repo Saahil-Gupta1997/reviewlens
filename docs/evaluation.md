@@ -12,8 +12,8 @@ but none can index 2,000 reviews within the 60-second bound, so the cut stands o
 - **Basic mode over-claims.** It labels 6 of 8 off-topic questions `supported`
   ([ISS-10](risks.md#issues)).
 
-These results are **provisional** until the author's blind labels give an agreement score.
-Faithfulness of AI answers is not yet measured; the harness for it is built.
+The labels hold up: on a 100-review blind audit, the author and Claude agree with κ 0.86
+(95% CI 0.82–0.90). Faithfulness of AI answers is not yet measured; the harness for it is built.
 
 ## The 2026-12 study: real reviews
 
@@ -26,7 +26,7 @@ generated [report](../eval/app-reviews/REPORT.md).
 | --- | --- |
 | Corpus | All 1,560 Google Play reviews of the open-source K-9 Mail app in `sealuzh/app_reviews` (2016), pinned by hash. Review text isn't committed: the dataset states no licence |
 | Questions | 73 ordinary product questions. 65 have relevant reviews; 8 ask about topics absent from the corpus. Seeded split: 21 dev, 52 test |
-| Labels | Every review tagged against a frozen 25-topic codebook, so all systems are scored against the same complete relevance set. Labelled by Claude; the author blind-labels a 100-review audit sample, and κ below 0.60 keeps everything provisional |
+| Labels | Every review tagged against a frozen 25-topic codebook, so all systems are scored against the same complete relevance set. Labelled by Claude, then checked by the author blind on 100 reviews outside the codebook's own sample: κ 0.86 (95% CI 0.82–0.90) against a pre-set floor of 0.60 ([details](../eval/app-reviews/LABELLING.md#agreement-check)) |
 | Systems | The shipped keyword retriever; BM25; three in-browser embedding models, including the MiniLM model cut in 2026-09; each model fused with BM25; a cross-encoder reranker on the best hybrid |
 | Bar | Written before any system ran, all four required on test. **B1** nDCG@10 at least +0.05 over shipped, interval above 0. **B2** P@5 not below shipped. **B3** abstains on ≥ 80% of absent-topic questions while answering ≥ 90% of the rest. **B4** ≤ 60 MB download, 2,000 reviews indexed in ≤ 60 s, query p95 ≤ 300 ms |
 | Costs | Headless Chrome 159 on a Ryzen 7 6800H laptop, single-threaded WebAssembly, one review per call: how the app runs the model |
@@ -107,7 +107,8 @@ Logged as [ISS-10](risks.md#issues); not yet fixed.
 - **Other products.** One app, one store, one year, English only.
 - **Unbiased questions.** One person wrote them, knowing the codebook.
 - **Detail-level relevance.** A review on the right topic but the wrong detail still counts.
-- **Labels beyond one labeller,** until the audit is in.
+- **Labels from a product manager who didn't write the codebook.** The second labeller is the
+  author, who knew it.
 - **Costs on other devices.** One laptop was measured.
 
 ## The AI answer path
@@ -228,8 +229,8 @@ did exactly that and tested all four.
 
 What this list asked for in 2026-09, and where it stands:
 
-- **A second, independent labeller, with agreement reported.** In progress: the author's
-  blind audit of 100 reviews.
+- **A second, independent labeller, with agreement reported.** Done: a blind audit of 100
+  reviews, κ 0.86.
 - **A larger, realistic corpus and question set.** Done: 1,560 real reviews, 73 questions.
 - **Confidence intervals in the generated reports.** Done: every metric in the
   [report](../eval/app-reviews/REPORT.md) has a bootstrap interval.

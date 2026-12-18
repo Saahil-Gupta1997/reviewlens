@@ -298,7 +298,7 @@ p();
 p(
   provisional
     ? "> **Provisional.** The author's blind labels for the agreement check are not in yet (or agreement is below κ 0.60). The release decision waits for them."
-    : `> Label agreement: micro κ ${f(agreement.microKappa, 2)} (95% CI ${ci(agreement.microKappaCI95)}).`,
+    : `> Label agreement: micro κ ${f(agreement.microKappa, 2)} (95% CI ${f(agreement.microKappaCI95[0], 2)} to ${f(agreement.microKappaCI95[1], 2)}) on the 100-review blind audit.`,
 );
 p();
 p("## Decision");

@@ -20,7 +20,7 @@ Status: **Active** · **Superseded** · **Answered**
 | [DEC-10](#dec-10) | Semantic latency requires paired browser timings, or it is not measured | 2026-09-12 | Active | Two-way |
 | [DEC-11](#dec-11) | A matched quote never makes a model claim "supported" | 2026-12-18 | Active | Two-way |
 | [DEC-12](#dec-12) | Publish the demo as a static, client-side build | 2026-12-18 | Active | Two-way |
-| [DEC-13](#dec-13) | Keep on-device retrieval closed: the blocker is indexing cost, not quality | 2026-12-18 | Active (provisional) | Two-way |
+| [DEC-13](#dec-13) | Keep on-device retrieval closed: the blocker is indexing cost, not quality | 2026-12-18 | Active | Two-way |
 
 Dates before 2026-09-11 predate the repository: the build happened in a sandbox without
 version control and was exported as one commit (see the README).
@@ -197,7 +197,7 @@ would make the bar meaningless.
 **Cost.** Better ranking is left unused. The measured gap is large enough to be worth a cheaper
 route to it.
 
-**Provisional** until the author's blind labels give an agreement score
+**Labels.** Checked by a blind audit of 100 reviews: κ 0.86, above the pre-set 0.60 floor
 ([labelling record](../eval/app-reviews/LABELLING.md#agreement-check)).
 
 **Would reverse it.** A configuration that indexes 2,000 reviews within 60 s on the same class

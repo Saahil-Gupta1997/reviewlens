@@ -14,9 +14,15 @@
   "labels": {
     "file": "labels-claude.tsv",
     "reviews": 1560,
-    "agreement": "pending"
+    "agreement": {
+      "microKappa": 0.8642674724306352,
+      "ci95": [
+        0.8214915516819825,
+        0.9027949533036441
+      ]
+    }
   },
-  "provisional": true,
+  "provisional": false,
   "quality": {
     "S0": {
       "devNdcg10": 0.3031921196968915,

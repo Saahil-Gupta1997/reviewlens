@@ -78,4 +78,11 @@ edited before agreement is computed. `node scripts/eval-agreement.mjs` reports:
 If micro κ < 0.60, every retrieval result is reported as provisional, and the release decision
 waits for a reconciled label set.
 
-**Status:** waiting for the author's labels.
+**Result (2026-12-18):** micro κ **0.86** (95% CI 0.82–0.90) over 2,500 decisions; observed
+agreement 97.9%. Claude gave 201 tags, the author 217, and 183 were shared. Polarity agreed on
+all 183. Every tag with at least 5 positives has κ ≥ 0.70. The weakest is `usability` (0.71):
+the author applied it 23 times and Claude 14, all 14 inside the author's 23. Claude's labels
+under-tag usability, so usability questions have slightly incomplete relevance sets, which
+costs every system equally. Labels are usable as they stand; no reconciliation was needed.
+Details in [agreement.json](agreement.json); the author's labels are in
+[labels-author.tsv](labels-author.tsv), committed unedited.

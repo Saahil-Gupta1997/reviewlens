@@ -32,7 +32,7 @@ affected feature.
 | --- | --- | --- | --- | --- | --- |
 | RSK-03 | Keyword theme rules under-count complaints in unfamiliar domains, languages or sarcasm | 4 | 4 | **16** | Coverage shown with every ranking. The taxonomy is fixed and mixes software, hardware and hospitality terms; an LLM or embedding classifier evaluated against the rules is the obvious next candidate |
 | RSK-05 | Generated interpretations are faithful to quotes but wrong in claim | 3 | 4 | **12** | Opt-in, user-funded, labelled `interpreted`. Blocked from any quality claim until ISS-04 is closed |
-| RSK-06 | Retrieval labels come from one labeller (Claude) until the blind audit is in | 3 | 3 | 9 | Was 12 on the 24-review set. Now 1,560 real reviews and 73 questions with intervals; results marked provisional until κ ≥ 0.60 ([evaluation](evaluation.md#what-would-make-the-numbers-trustworthy)) |
+| RSK-06 | Evaluation labels and questions come from people who knew the codebook | 2 | 3 | 6 | Was 12 on the 24-review set. Now 1,560 real reviews and 73 questions with intervals, and a blind audit agrees at κ 0.86. Questions written by someone outside the project would retire the rest ([evaluation](evaluation.md#what-would-make-the-numbers-trustworthy)) |
 | RSK-07 | Provider cost runs away | 2 | 4 | 8 | Controlled by RISK-08 |
 | RSK-08 | A reader can't try the product and judges it from the README | 3 | 3 | 9 | Static demo ([DEC-12](decisions.md#dec-12)); was 15 before it existed |
 | RSK-09 | The AI mode's default model, `gpt-4.1-mini`, is shut down by OpenAI on 2027-01-14; every AI answer that uses the default then fails | 5 | 3 | **15** | Change the default before 2027-01-14, to the model that wins the answer evaluation (`scripts/eval-answers.mjs`) against OpenAI's named replacement on the same evidence. Users can already override the model in settings. Basic analysis is unaffected |
@@ -57,10 +57,10 @@ ISS-08 (error handler guessed causes; fixed in [PM-2](postmortems.md#pm-2)).
 | ID | Assumption | If wrong | Status |
 | --- | --- | --- | --- |
 | ASM-01 | Product teams want traceable evidence more than fluent summaries | The product optimises the wrong thing | **Untested.** Needs user research |
-| ASM-02 | MiniLM beats keyword search on paraphrased questions | The semantic feature has no justification | **Supported on real reviews** (provisional): +0.18 nDCG@10 over the shipped retriever, CI +0.10 to +0.28. The 2026-09 "not supported" came from a 24-review set built to defeat keywords. Moot for the product until indexing is fast enough ([DEC-13](decisions.md#dec-13)) |
+| ASM-02 | MiniLM beats keyword search on paraphrased questions | The semantic feature has no justification | **Supported on real reviews:** +0.18 nDCG@10 over the shipped retriever, CI +0.10 to +0.28. The 2026-09 "not supported" came from a 24-review set built to defeat keywords. Moot for the product until indexing is fast enough ([DEC-13](decisions.md#dec-13)) |
 | ASM-03 | A first-run model download is acceptable in exchange for no API cost | Adoption stalls at the download | Moot while on-device retrieval is closed |
 | ASM-04 | 2,000 reviews per dataset covers a real investigation | The ceiling blocks the use case | Untested; [DEC-07](decisions.md#dec-07) records where the design breaks |
-| ASM-05 | One annotator's relevance labels approximate a product manager's judgement | Every evaluation number measures the wrong target | **Being tested:** the author blind-labels 100 reviews; agreement decides whether results stand |
+| ASM-05 | One annotator's relevance labels approximate a product manager's judgement | Every evaluation number measures the wrong target | **Supported:** a blind second labelling of 100 reviews agrees at κ 0.86 (95% CI 0.82–0.90). Both labellers knew the codebook |
 
 ## Accepted, uncontrolled
 
