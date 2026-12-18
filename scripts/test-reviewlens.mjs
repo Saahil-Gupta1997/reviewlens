@@ -9,6 +9,7 @@ for (const name of [
   "device-answer",
   "provider-errors",
   "browser-api",
+  "rag",
 ])
   await build({
     entryPoints: [`lib/reviewlens/${name}.ts`],
@@ -38,6 +39,7 @@ const r = spawnSync(
     "tests/device-search.test.mjs",
     "tests/eval-timing.test.mjs",
     "tests/browser-api.test.mjs",
+    "tests/eval-study.test.mjs",
   ],
   { stdio: "inherit" },
 );
