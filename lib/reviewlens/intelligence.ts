@@ -409,7 +409,9 @@ function base(question: string, f: Filters): Answer {
     id: crypto.randomUUID(),
     question,
     intent: "Review evidence",
-    status: "supported",
+    // Fail closed: a path must set "supported" explicitly once code has verified the
+    // result. Defaulting to "supported" is how PM-1 and PM-3 happened.
+    status: "limited",
     summary: "",
     findings: [],
     citations: [],
@@ -629,6 +631,7 @@ export function answerQuestion(
     a.notes.push(
       "Review differences are observational. They do not prove that a release caused a change.",
     );
+    a.status = "supported";
     return a;
   }
   const numeric =
@@ -758,6 +761,7 @@ export function answerQuestion(
         ss.average === null
           ? "There are no ratings in this scope."
           : `Average rating is ${ss.average} across ${ss.rated} rated reviews${targetRating ? ` matching ${targetRating}-star` : themes.length ? " mentioning " + themes.map((t) => t.label.toLowerCase()).join(" or ") : ""} (${selected.length - ss.rated} unrated excluded).`;
+      a.status = "supported";
       return a;
     }
     const themeMatches = (r: Review) =>
@@ -869,6 +873,7 @@ export function answerQuestion(
     };
     a.summary = `${subset.length} of ${denominator} reviews${pct ? ` (${value.toFixed(1)}%)` : ""} ${label === "reviews" ? "are in the selected scope." : `are ${label}.`}`;
     a.citations = themes.length ? subset.slice(0, 6) : [];
+    a.status = "supported";
     return a;
   }
   const generalWords = new Set(
@@ -931,6 +936,7 @@ export function answerQuestion(
     a.notes.push(
       "One review can discuss several themes, so theme percentages can total more than 100%.",
     );
+    a.status = "supported";
     return a;
   }
   const found = searchEvidence(rows, question, 8);
