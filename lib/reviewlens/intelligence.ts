@@ -228,7 +228,10 @@ function clauseSentiment(clause: string): Sentiment {
 }
 export function classifyAspects(text: string): Aspect[] {
   const clauses = text
-      .split(/(?:[.!?;\n]+|\bbut\b|\bhowever\b|\balthough\b|\bwhereas\b)/i)
+      // A period between digits ("4.3", "2.5x") is not a clause boundary.
+      .split(
+        /(?:[!?;\n]+|\.+(?!\d)|\bbut\b|\bhowever\b|\balthough\b|\bwhereas\b)/i,
+      )
       .map((x) => x.trim())
       .filter(Boolean),
     out: Aspect[] = [];

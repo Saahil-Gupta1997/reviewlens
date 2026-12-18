@@ -509,3 +509,12 @@ test("'supported' is only ever set by a path that computed or matched its result
     else assert.ok(["limited", "clarify", "unsupported"].includes(a.status), q);
   }
 });
+test("version numbers do not split a clause or truncate quoted evidence", () => {
+  const [login] = classifyAspects("Login started failing after the 4.3 update.");
+  assert.equal(login.key, "login");
+  assert.equal(login.sentiment, "negative");
+  assert.equal(login.evidence, "Login started failing after the 4.3 update");
+  const two = classifyAspects("Export works. Login fails since v2.1 shipped");
+  assert.equal(two.find((a) => a.key === "export").sentiment, "positive");
+  assert.equal(two.find((a) => a.key === "login").evidence, "Login fails since v2.1 shipped");
+});
