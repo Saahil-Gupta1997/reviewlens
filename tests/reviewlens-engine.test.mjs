@@ -510,11 +510,61 @@ test("'supported' is only ever set by a path that computed or matched its result
   }
 });
 test("version numbers do not split a clause or truncate quoted evidence", () => {
-  const [login] = classifyAspects("Login started failing after the 4.3 update.");
+  const [login] = classifyAspects(
+    "Login started failing after the 4.3 update.",
+  );
   assert.equal(login.key, "login");
   assert.equal(login.sentiment, "negative");
   assert.equal(login.evidence, "Login started failing after the 4.3 update");
   const two = classifyAspects("Export works. Login fails since v2.1 shipped");
   assert.equal(two.find((a) => a.key === "export").sentiment, "positive");
-  assert.equal(two.find((a) => a.key === "login").evidence, "Login fails since v2.1 shipped");
+  assert.equal(
+    two.find((a) => a.key === "login").evidence,
+    "Login fails since v2.1 shipped",
+  );
+});
+
+test("word overlap alone never makes an evidence answer 'supported' (ISS-10)", () => {
+  const make = (text, i) => ({
+    ...rows[0],
+    id: `w${i}`,
+    text,
+    aspects: classifyAspects(text),
+  });
+  const fixture = [
+    "My wallet is lighter after paying for the pro version.",
+    "Users like the dark theme.",
+    "Users say the wallet reminder is annoying.",
+    "Login fails every morning.",
+    "Login is broken after the update.",
+    "Cannot log in since Tuesday, login keeps failing.",
+  ].map(make);
+  // An off-topic question that shares words with reviews: evidence is shown, but labelled limited.
+  const offTopic = answerQuestion(
+    fixture,
+    "Do users like the cryptocurrency wallet?",
+  );
+  assert.equal(offTopic.status, "limited");
+  assert.ok(offTopic.citations.length > 0);
+  assert.match(offTopic.summary, /has not checked/);
+  // A named theme with at least three classified reviews can be supported.
+  const onTopic = answerQuestion(
+    fixture,
+    "What are people saying about login?",
+  );
+  assert.equal(onTopic.status, "supported");
+  assert.ok(
+    onTopic.citations.every((r) => r.text.toLowerCase().includes("log")),
+  );
+});
+
+test("a comparison word alone does not force the comparison route", () => {
+  for (const q of [
+    "Which settings do people appreciate being able to change?",
+    "Which competing apps do users compare it with?",
+    "Are there complaints about video calls dropping?",
+  ])
+    assert.notEqual(answerQuestion(rows, q).status, "clarify", q);
+  assert.equal(answerQuestion(rows, "Compare the regions").status, "clarify");
+  assert.ok(answerQuestion(rows, "Compare EU vs NA").comparison);
 });

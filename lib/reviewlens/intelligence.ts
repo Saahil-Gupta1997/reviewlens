@@ -352,27 +352,29 @@ export function searchEvidence(
       /\b(complain\w*|negative|dislike|worst|problems?|issues?)\b/i.test(
         question,
       );
-  return reviews
-    .map((r, i) => ({
-      r,
-      i,
-      score: themes.length
-        ? r.aspects.filter(
-            (a) =>
-              themes.some((t) => t.key === a.key) &&
-              (!complaints || a.sentiment === "negative"),
-          ).length * 4
-        : tokens.reduce(
-            (s, t) => s + (hasTerm(r.text.toLowerCase(), t) ? 1 : 0),
-            0,
-          ),
-    }))
-    .filter((x) => x.score > 0)
-    // Ties keep import order. Review ids are random UUIDs on import, so an id tie-break
-    // made the chosen examples arbitrary and different on every import of the same file.
-    .sort((a, b) => b.score - a.score || a.i - b.i)
-    .slice(0, limit)
-    .map((x) => x.r);
+  return (
+    reviews
+      .map((r, i) => ({
+        r,
+        i,
+        score: themes.length
+          ? r.aspects.filter(
+              (a) =>
+                themes.some((t) => t.key === a.key) &&
+                (!complaints || a.sentiment === "negative"),
+            ).length * 4
+          : tokens.reduce(
+              (s, t) => s + (hasTerm(r.text.toLowerCase(), t) ? 1 : 0),
+              0,
+            ),
+      }))
+      .filter((x) => x.score > 0)
+      // Ties keep import order. Review ids are random UUIDs on import, so an id tie-break
+      // made the chosen examples arbitrary and different on every import of the same file.
+      .sort((a, b) => b.score - a.score || a.i - b.i)
+      .slice(0, limit)
+      .map((x) => x.r)
+  );
 }
 export function compare(
   reviews: Review[],
@@ -452,10 +454,24 @@ export function answerQuestion(
       "I can answer questions about review evidence and review statistics.";
     return a;
   }
-  const comparisonQuestion =
+  // A comparison word alone isn't a comparison: "Which settings can people change?" is an
+  // evidence question. The route needs the question to name something comparable: a field
+  // ("version", "region"…), a version number, or a value present in the data.
+  const comparisonWord =
     /\b(compare|versus|vs|declin\w*|fall|fell|drop(?:ping|ped|s)?|change|changed)\b/.test(
       q,
     );
+  const comparisonQuestion =
+    comparisonWord &&
+    (/\b(versions?|releases?|regions?|markets?|countries|products?|sources?)\b/.test(
+      q,
+    ) ||
+      /\b\d+(?:\.\d+)+\b/.test(q) ||
+      (["region", "product", "source", "version"] as const).some((f) =>
+        [...new Set(all.map((r) => r[f]).filter(Boolean))].some(
+          (v) => v.length >= 2 && hasTerm(q, v.toLowerCase()),
+        ),
+      ));
   for (const field of ["region", "product", "source", "version"] as const) {
     const values = [...new Set(all.map((r) => r[field]).filter(Boolean))];
     const matches = values.filter((v) => {
@@ -953,16 +969,26 @@ export function answerQuestion(
       "I could not find supporting reviews for this question. Try a specific product feature or broaden your filters.";
     return a;
   }
-  a.status = found.length < 3 ? "limited" : "supported";
-  a.summary = `Found ${found.length} relevant review examples in a scope of ${rows.length} reviews. These examples do not establish how common an opinion is.`;
-  a.findings = found
-    .slice(0, 5)
-    .map((r) => ({
-      text: (
-        r.aspects.find((x) => themes.some((t) => t.key === x.key))?.evidence ||
-        r.text
-      ).slice(0, 500),
-      reviewIds: [r.id],
-    }));
+  // BM25 finds reviews that share words with the question; that is not evidence they are about
+  // it (ISS-10: "Do users like the cryptocurrency wallet?" found eight reviews of an email app).
+  // "supported" needs at least three cited reviews that the theme rules classified under a
+  // theme the question names. Everything else is "limited".
+  const onTheme = found.filter((r) =>
+    r.aspects.some((x) => themes.some((t) => t.key === x.key)),
+  ).length;
+  if (onTheme >= 3) {
+    a.status = "supported";
+    a.summary = `Found ${found.length} relevant review examples in a scope of ${rows.length} reviews; ${onTheme} are classified under ${themes.map((t) => t.label).join(" or ")}. These examples do not establish how common an opinion is.`;
+  } else {
+    a.status = "limited";
+    a.summary = `Found ${found.length} reviews that share words with your question, in a scope of ${rows.length} reviews. ReviewLens has not checked that they are about your question, and they do not establish how common an opinion is.`;
+  }
+  a.findings = found.slice(0, 5).map((r) => ({
+    text: (
+      r.aspects.find((x) => themes.some((t) => t.key === x.key))?.evidence ||
+      r.text
+    ).slice(0, 500),
+    reviewIds: [r.id],
+  }));
   return a;
 }
