@@ -350,8 +350,9 @@ export function searchEvidence(
         question,
       );
   return reviews
-    .map((r) => ({
+    .map((r, i) => ({
       r,
+      i,
       score: themes.length
         ? r.aspects.filter(
             (a) =>
@@ -364,7 +365,9 @@ export function searchEvidence(
           ),
     }))
     .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || a.r.id.localeCompare(b.r.id))
+    // Ties keep import order. Review ids are random UUIDs on import, so an id tie-break
+    // made the chosen examples arbitrary and different on every import of the same file.
+    .sort((a, b) => b.score - a.score || a.i - b.i)
     .slice(0, limit)
     .map((x) => x.r);
 }

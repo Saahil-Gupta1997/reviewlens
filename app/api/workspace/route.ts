@@ -16,6 +16,7 @@ import {
 import { demoReviews } from "@/lib/reviewlens/demo";
 import { runEvaluation } from "@/lib/reviewlens/evaluate";
 import { deviceAnswer } from "@/lib/reviewlens/device-answer";
+import { parseFilters, FilterError } from "@/lib/reviewlens/filters";
 import type { Review, Filters, Mapping } from "@/lib/reviewlens/types";
 export const dynamic = "force-dynamic";
 const json = (value: unknown, status = 200) =>
@@ -54,54 +55,20 @@ async function owned(id: string, owner: string) {
 }
 async function readReviews(id: string) {
   const rows = await database()
-    .prepare("SELECT payload FROM reviews WHERE dataset_id=? ORDER BY id")
+    // Import order (rowid), not id order: ids are random UUIDs, so ordering by id made
+    // the cited examples arbitrary and different on every import of the same file.
+    .prepare("SELECT payload FROM reviews WHERE dataset_id=? ORDER BY rowid")
     .bind(id)
     .all<{ payload: string }>();
   return rows.results.map((r) => JSON.parse(r.payload) as Review);
 }
-function validDate(value: string) {
-  return (
-    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    Number.isFinite(Date.parse(value)) &&
-    new Date(value).toISOString().slice(0, 10) === value
-  );
-}
 function safeFilters(value: unknown): Filters {
-  if (
-    value !== undefined &&
-    (value === null || typeof value !== "object" || Array.isArray(value))
-  )
-    throw new ApiError("Filters must be an object.");
-  const f = (value || {}) as Record<string, unknown>;
-  const result: Record<string, string> = {};
-  for (const k of [
-    "product",
-    "version",
-    "region",
-    "source",
-    "rating",
-    "from",
-    "to",
-    "search",
-  ])
-    if (typeof f[k] === "string" && f[k]) {
-      if (f[k].length > 200) throw new ApiError("Filter is too long.");
-      result[k] = f[k];
-    }
-  if (
-    result.rating &&
-    !/^(?:[1-5]|negative|positive|unrated)$/.test(result.rating)
-  )
-    throw new ApiError(
-      "Rating filter must be 1–5, negative, positive, or unrated.",
-    );
-  if (result.from && !validDate(result.from))
-    throw new ApiError("Start date must use a valid YYYY-MM-DD date.");
-  if (result.to && !validDate(result.to))
-    throw new ApiError("End date must use a valid YYYY-MM-DD date.");
-  if (result.from && result.to && result.from > result.to)
-    throw new ApiError("The start date must be before the end date.");
-  return result;
+  try {
+    return parseFilters(value);
+  } catch (e) {
+    if (e instanceof FilterError) throw new ApiError(e.message);
+    throw e;
+  }
 }
 export async function GET(request: Request) {
   try {
