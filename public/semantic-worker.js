@@ -104,7 +104,7 @@ async function model(progress) {
     // transformers.web.js as its default browser export, but that build ships unresolved
     // bare specifiers ("onnxruntime-common") that a browser cannot resolve without an
     // import map, so importing it throws before any model request is made.
-    // See docs/delivery/postmortem-device-model-load.md.
+    // See docs/postmortems.md (PM-2).
     const { pipeline, env } = await import(
       "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js"
     );

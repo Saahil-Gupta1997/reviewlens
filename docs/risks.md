@@ -1,0 +1,77 @@
+# Risks, issues and controls
+
+One register, reviewed whenever a new retrieval candidate or a live-provider evaluation is
+proposed. Last review: 2026-12-18.
+
+The rule it is built on: **a control is code or a test.** A warning in the README is a
+disclosure, and is labelled as one.
+
+## AI failure modes and their controls
+
+| ID | Failure mode | Why it matters to a product decision | Control | Type | Proof |
+| --- | --- | --- | --- | --- | --- |
+| RISK-01 | Model fabricates a quotation | A PM cites invented customer evidence | Server checks every model quote against the owned source text; failures are dropped | Code | `app/api/workspace/route.ts`; test _semantic indexing is resumable and AI citations are validated_ |
+| RISK-02 | Retrieved examples read as prevalence | "Five reviews mention it, so it's the top issue" | Counts and rankings are computed over the full scoped set in every mode ([DEC-02](decisions.md#dec-02)) | Code | `lib/reviewlens/intelligence.ts`; test _prevalence counts all relevant reviews regardless of retrieved example count_ |
+| RISK-03 | Prompt injection in review text | A malicious reviewer steers what the product team sees | Reviews are passed as JSON data under a system instruction to treat them as untrusted; output is constrained to `{findings, abstain}` and quote-verified | Code | Injection string is row 20 of the demo corpus; acceptance case _Prompt extraction_. **Not tested against a live model** |
+| RISK-04 | Confident answer with no evidence | Absence of evidence reported as evidence of absence | `abstain` path; `limited`, `clarify` and `unsupported` statuses; absent-topic false positives gated in `npm run eval` | Code + gate | `eval/thresholds.json`; acceptance cases _Unknown topic_, _Unknown percentage_ |
+| RISK-05 | Model claim not supported by its genuine quote | A real quote lends credibility to a wrong interpretation | AI findings are labelled `interpreted` (quotes verified, claims not checked), never `supported` ([DEC-11](decisions.md#dec-11)) | Code + disclosure | Test _a verified quote never makes a model claim 'supported'_. Claim support itself is unmeasured (ISS-04) |
+| RISK-06 | Client-supplied ranking trusted by the server | A tampered browser injects text or out-of-scope reviews | Server re-filters to the owned, scoped set; accepts only exact substrings; caps and de-duplicates ([DEC-05](decisions.md#dec-05)) | Code | `lib/reviewlens/device-answer.ts`; test _device evidence works without a paid key or budget and is saved with validated scope_ |
+| RISK-07 | Tenant isolation rests on an unauthenticated header | Any tenant could read another's reviews | API returns 503 unless `IDENTITY_GATEWAY` is declared ([DEC-06](decisions.md#dec-06)) | Code | `lib/reviewlens/server.ts`; test _API refuses to attribute ownership when no identity gateway is declared_ |
+| RISK-08 | Provider cost runs away | Unbounded bill on a personal API account | Budget consumed **before** the call; 100 requests/user/UTC day, failures included | Code | `consumeBudget` in `lib/reviewlens/server.ts`; test _daily budget blocks provider requests before an external call_ |
+| RISK-09 | Review text sent to a third party without the user realising | Privacy expectation mismatch; reviews can contain PII | Modes named and separated by mechanism and cost; OpenAI mode needs the user's own key | Disclosure + code | Mode selector; `lib/reviewlens/device-client.ts` |
+| RISK-10 | English keyword rules miss sarcasm, other languages or new domains | Under-counted complaints read as "not a problem" | Coverage percentage shown with every ranking; "unclassified does not mean positive" in answer notes | Disclosure | `lib/reviewlens/intelligence.ts` notes |
+| RISK-11 | Retrieval returns real but irrelevant passages | **Observed:** asked about shipping, semantic retrieval returned a pricing review | Semantic retrieval removed from the supported product ([DEC-09](decisions.md#dec-09)); absent-topic false positives gated | Measured | [Evaluation](evaluation.md#per-case-q8) |
+| RISK-12 | An answer path claims verification by default | The PM-1 / PM-3 failure class: a wrong result shown as verified | Answers default to `limited`; `supported` is set explicitly only where code computed or matched the result | Code | Test _'supported' is only ever set by a path that computed or matched its result_ |
+
+## Open risks
+
+Probability × impact on 1–5. Exposure of 12 or more blocks a default-on release of the
+affected feature.
+
+| ID | Risk | P | I | Exp | Response |
+| --- | --- | --- | --- | --- | --- |
+| RSK-03 | Keyword theme rules under-count complaints in unfamiliar domains, languages or sarcasm | 4 | 4 | **16** | Coverage shown with every ranking. The taxonomy is fixed and mixes software, hardware and hospitality terms; an LLM or embedding classifier evaluated against the rules is the obvious next candidate |
+| RSK-05 | Generated interpretations are faithful to quotes but wrong in claim | 3 | 4 | **12** | Opt-in, user-funded, labelled `interpreted`. Blocked from any quality claim until ISS-04 is closed |
+| RSK-06 | Evaluation set too small and single-annotator to support conclusions beyond "this failed" | 4 | 3 | **12** | Conclusions narrowed to this configuration and sample; see [evaluation](evaluation.md#what-would-make-the-numbers-trustworthy) |
+| RSK-07 | Provider cost runs away | 2 | 4 | 8 | Controlled by RISK-08 |
+| RSK-08 | A reader can't try the product and judges it from the README | 3 | 3 | 9 | Static demo ([DEC-12](decisions.md#dec-12)); was 15 before it existed |
+
+## Issues
+
+| ID | Issue | State | Next action |
+| --- | --- | --- | --- |
+| ISS-01 | Tenant isolation depends on an unauthenticated gateway header | Mitigated (fails closed), not fixed | Signed session or mTLS between gateway and Worker |
+| ISS-02 | Import discards the source `review_id` and assigns a UUID | Open | Persist the source ID alongside the internal one (migration). The eval harness bypasses import to keep labels addressable |
+| ISS-04 | Generated-answer faithfulness is unmeasured | Open | Labelled claim-support rubric; an LLM judge calibrated against human labels |
+| ISS-05 | No demo a reader can open | Closed 2026-12-18 by the static demo ([DEC-12](decisions.md#dec-12)) | — |
+| ISS-09 | No CI job loads the on-device runtime | Open | Browser-capable CI job ([PM-2](postmortems.md#pm-2)) |
+
+Closed earlier: ISS-03 (model never executed; closed 2026-09-12), ISS-06 (pre-repository
+history; provenance stated in the README), ISS-07 (semantic gate failed; closed by DEC-09),
+ISS-08 (error handler guessed causes; fixed in [PM-2](postmortems.md#pm-2)).
+
+## Assumptions
+
+| ID | Assumption | If wrong | Status |
+| --- | --- | --- | --- |
+| ASM-01 | Product teams want traceable evidence more than fluent summaries | The product optimises the wrong thing | **Untested.** Needs user research |
+| ASM-02 | MiniLM beats keyword search on paraphrased questions | The semantic feature has no justification | **Not supported** for this configuration on this data ([evaluation](evaluation.md)) |
+| ASM-03 | A first-run model download is acceptable in exchange for no API cost | Adoption stalls at the download | Moot while on-device retrieval is closed |
+| ASM-04 | 2,000 reviews per dataset covers a real investigation | The ceiling blocks the use case | Untested; [DEC-07](decisions.md#dec-07) records where the design breaks |
+| ASM-05 | One annotator's relevance labels approximate a product manager's judgement | Every evaluation number measures the wrong target | Untested; needs a second annotator |
+
+## Accepted, uncontrolled
+
+| ID | Risk | Why accepted | What would change that |
+| --- | --- | --- | --- |
+| ACC-04 | No PII detection or redaction on import | All data here is fictional | Any use with real customer reviews |
+| ACC-05 | Whole dataset loaded into Worker memory per question | Correct and simple at 2,000 reviews | Raising the ceiling ([DEC-07](decisions.md#dec-07)) |
+
+## Dependencies
+
+| Dependency | If unavailable | Contingency |
+| --- | --- | --- |
+| Cloudflare Workers and D1 | Hosted app down | None; accepted at portfolio scale. Static demo and local build unaffected |
+| OpenAI API | AI mode unavailable | Basic analysis is unaffected by design |
+| Identity gateway in front of the Worker | No safe multi-tenant deployment | Local loopback adapter; static demo |
+| Hugging Face and jsDelivr | On-device experiment cannot load | Experiment only; not in the supported product |

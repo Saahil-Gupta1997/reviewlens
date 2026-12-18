@@ -67,7 +67,7 @@ export function rank(query, records, allowedIds, limit = 5, threshold = 0.3) {
 // "check your connection and allow downloads from Hugging Face and jsDelivr". A module
 // resolution SyntaxError matched none of its patterns, so a code defect was reported to
 // users - and believed by this project - as a network problem for three weeks, and every
-// document recorded the wrong cause. See docs/delivery/postmortem-device-model-load.md.
+// document recorded the wrong cause. See docs/postmortems.md (PM-2).
 //
 // The rule: explain only what is actually recognised. Anything else reports that it could
 // not load and carries the real message, so a defect surfaces instead of hiding behind a

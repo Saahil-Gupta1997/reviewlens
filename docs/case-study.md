@@ -1,0 +1,103 @@
+# Case study: shipping an AI feature you can verify
+
+## The problem
+
+A product manager reading customer reviews needs two things a summary can't give them: how
+common a complaint really is, and the reviews that prove it. Generic LLM summaries do neither
+reliably. They can't be trusted with a denominator, and a fluent paragraph hides which
+customer said what.
+
+ReviewLens is built around that gap. It imports reviews, computes every statistic in code,
+ranks complaints over the whole dataset, and links every finding to the source review. It does
+not recommend what to build, because that judgement is the PM's job.
+
+The target user and need are a hypothesis ([ASM-01](risks.md#assumptions)), not yet validated
+with users.
+
+## What shipped
+
+| Mode | How it works | Status |
+| --- | --- | --- |
+| **Basic analysis** | Deterministic calculations, keyword theme rules, keyword retrieval | Supported; [try it](https://saahil-gupta1997.github.io/reviewlens/) |
+| **OpenAI RAG** | Server-side embeddings and generation over the user's own API key, quotes verified against source | Opt-in. Labelled `interpreted`, because claim faithfulness is unmeasured |
+| On-device semantic search | MiniLM in a browser worker | Built, measured, **cut** ([DEC-09](decisions.md#dec-09)) |
+
+Numbers come from code in every mode, so the product's core value needs no API key.
+
+## The decisions that mattered
+
+**1. The model never produces a number** ([DEC-01](decisions.md#dec-01),
+[DEC-02](decisions.md#dec-02)). Counts, percentages and rankings are computed over the full
+scoped set. Retrieved examples are a separate API field and never a denominator. "Five reviews
+mention login" is the most common way review tooling misleads; this makes it impossible by
+construction. The cost: a bounded question grammar that asks users to rephrase rather than
+guess.
+
+**2. The client proposes, the server decides** ([DEC-05](decisions.md#dec-05)). Ranking can
+happen anywhere, but the server accepts only exact substrings of reviews the user owns, inside
+the requested scope. A tampered client or a hallucinating model can't put words in a
+customer's mouth.
+
+**3. A bar set before measurement, and a cut when it was missed**
+([evaluation](evaluation.md)). On-device semantic search was the headline feature. The release
+bar (recall ≥ 0.70, precision ≥ 0.50, absent-topic false positives ≤ 0.25) was written down
+before any result existed. It scored 0.267 / 0.320 / 0.50 and was cut, with no threshold moved.
+The experiment's scope was narrower than it should have been, and the
+[evaluation](evaluation.md#what-the-experiment-did-not-test) says what it left untested.
+
+**4. Fail closed, not documented** ([DEC-06](decisions.md#dec-06),
+[DEC-11](decisions.md#dec-11)). An unauthenticated identity header went from a README warning
+to a 503. AI answers went from "supported" to "quotes verified · claims not checked", and every
+answer path now has to earn `supported` explicitly.
+
+## How it was delivered
+
+- **Build:** August–September 2026 in a Codex sandbox, exported to GitHub on 2026-09-11. Since
+  then, every change has landed through a [pull request](https://github.com/Saahil-Gupta1997/reviewlens/pulls?q=is%3Apr)
+  with CI: types, lint, automated tests, production build, rendered smoke test and a
+  retrieval regression gate.
+- **QA:** two rounds, 21 defects and then a 50-item adversarial report: denominators, query
+  parsing, negation, CSV edge cases, scoping, security headers. All were closed with
+  regression tests ([PR #1](https://github.com/Saahil-Gupta1997/reviewlens/pull/1)).
+- **Defects:** three [postmortems](postmortems.md). Two share a root cause, showing confidence
+  the code hadn't earned; the second was found three months after the first was fixed, by
+  auditing other paths for the same pattern.
+- **Scope cuts:** on-device retrieval (failed its gate), scale beyond 2,000 reviews per dataset
+  ([DEC-07](decisions.md#dec-07)), and public multi-tenant hosting (no authenticated identity).
+  The static demo makes the product visible without that risk ([DEC-12](decisions.md#dec-12)).
+
+## What I'd do differently
+
+- **Measure first.** The golden set and gates came after the feature. Labelling 24 reviews
+  takes about two hours and would have framed the whole build ([DEC-08](decisions.md#dec-08)).
+- **Make the eval representative, not only adversarial.** The development questions were
+  designed to defeat keyword search, so the 0.20 keyword baseline shows the test works, not
+  that users need semantic search.
+- **Pick the follow-up experiment by expected value.** After the gate failed, I tested
+  quantization precision, the change least likely to fix a ranking problem. A retrieval-tuned
+  model or hybrid ranking would have answered more.
+- **Evaluate the AI path.** I treated API billing as a blocker for evaluating generation. At
+  list prices a faithfulness run over this question set costs cents, and a local model costs
+  nothing. It should have been measured.
+
+## Success metrics (defined, not yet instrumented)
+
+| Metric | Definition | Target |
+| --- | --- | --- |
+| Time to verified finding | Import to a complaint the user has confirmed by opening a source review | Faster than reading the same reviews by hand |
+| Useful-answer rate | Share of answers a domain reader marks useful, on a labelled sample (the `feedback` field already records useful / incorrect / unsupported) | ≥ 0.70 |
+| Unsupported-claim rate | Share of AI findings whose quote does not support the claim, on a labelled rubric | ≤ 0.05 |
+| Cost per investigation | Provider spend per completed investigation (the `usage` table already records requests and tokens per user per day) | To be set from measurement |
+
+None of these has been measured, and no accuracy, time-saving, adoption or revenue result is
+claimed. Definitions are written down now so the measurement can't be fitted to the result
+later.
+
+## Ownership
+
+Codex implemented the application, worker, tests and evaluation harness, and drafted the
+early documentation. Later clean-up and fixes were made with Claude. I set the product
+boundary, the cost constraint, the acceptance criteria, the golden set and its labels, the
+release bars and the stopping rule. I found the rating defect by hand-checking a count, and I
+made the call to cut the headline feature. Every commit since 2026-09-11 is reviewable in the
+repository history.

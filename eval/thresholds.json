@@ -1,5 +1,5 @@
 {
-  "note": "Two gate sets. 'regression' is enforced on every CI run and is pinned to the measured lexical baseline: its job is to catch a retrieval regression, not to certify quality. 'semantic_release' is enforced only when a run supplies captured on-device hits (--hits): it is the bar the on-device semantic feature must clear before it can ship as a default mode. Raising a bound to make a failing build pass is a process violation and requires a dated entry in docs/delivery/decision-log.md.",
+  "note": "Two gate sets. 'regression' is enforced on every CI run and is pinned to the measured lexical baseline: its job is to catch a retrieval regression, not to certify quality. 'semantic_release' is enforced only when a run supplies captured on-device hits (--hits): it is the bar the on-device semantic feature must clear before it can ship as a default mode. Raising a bound to make a failing build pass is a process violation and requires a dated entry in docs/decisions.md.",
   "baseline_recorded_on": "2026-09-12",
   "baseline_measured": {
     "retriever": "lexical-baseline",

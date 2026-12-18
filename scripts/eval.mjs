@@ -1,7 +1,7 @@
 /**
  * ReviewLens retrieval evaluation harness.
  *
- * Turns the evaluation plan in docs/delivery/ into an executable release gate.
+ * Turns the evaluation plan in docs/evaluation.md into an executable release gate.
  * Measures recall@5, precision@5, MRR, absent-topic false-positive rate and
  * retrieval latency against a human-labelled golden set, compares the result to
  * agreed thresholds, and exits non-zero when a gate fails.
@@ -382,7 +382,7 @@ console.log(md);
 console.log("\nReport written to " + file + " and " + reportDir + "/latest.md");
 if (!passed) {
   console.error(
-    "\nRelease gate FAILED. Do not ship. Either fix retrieval, or re-agree the threshold with a dated entry in docs/delivery/decision-log.md.",
+    "\nRelease gate FAILED. Do not ship. Either fix retrieval, or re-agree the threshold with a dated entry in docs/decisions.md.",
   );
   exit(1);
 }

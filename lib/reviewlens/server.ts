@@ -21,8 +21,8 @@ export function runtimeValue(key: string) {
  *
  * Documenting that risk is not a control, so a deployment must assert the gateway exists by
  * setting IDENTITY_GATEWAY. Without the assertion the API refuses to serve rather than
- * silently trusting a client-supplied header. See docs/delivery/ai-risk-assessment.md
- * (RISK-07) and docs/delivery/raid-log.md (ISS-01).
+ * silently trusting a client-supplied header. See docs/risks.md
+ * (RISK-07) and docs/risks.md (ISS-01).
  */
 export function ownerOf(request: Request) {
   if (!runtimeValue("IDENTITY_GATEWAY"))

@@ -67,7 +67,7 @@ export class DeviceSearch {
       };
       // A worker `error` event is usually a script that failed to parse or load, not a
       // network problem. Do not guess: report that it could not start and carry the real
-      // message. See docs/delivery/postmortem-device-model-load.md.
+      // message. See docs/postmortems.md (PM-2).
       worker.onerror = (event: ErrorEvent) => {
         const detail = event?.message || "the on-device worker failed to start";
         console.error("ReviewLens on-device worker error:", detail, event);

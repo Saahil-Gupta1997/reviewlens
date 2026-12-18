@@ -1,0 +1,115 @@
+# Postmortems
+
+Three defects, two root causes. Two of the three showed confidence the code had not earned. The
+third was a code path no test executed.
+
+| # | Defect | Severity | Root cause | State |
+| --- | --- | --- | --- | --- |
+| [PM-1](#pm-1) | Rating questions returned wrong counts labelled "supported" | High | Confidence came from which branch ran, not how much of the question was understood | Fixed, regression-tested |
+| [PM-2](#pm-2) | On-device model could not load in any browser; reported as a network problem | Critical (feature-level) | The feature was never executed, and the error handler guessed a cause | Fixed; feature then measured and cut |
+| [PM-3](#pm-3) | AI answers labelled "supported" when only the quote was checked | Medium | Same as PM-1, in the generation path | Fixed, regression-tested |
+
+---
+
+<a id="pm-1"></a>
+## PM-1: Rating conditions returned wrong counts
+
+**Impact.** On a corpus with ratings `[5, 1, 5]`:
+
+| Question | Returned | Correct |
+| --- | --- | --- |
+| "How many reviews are not five-star?" | 2 | **1** |
+| "How many reviews are three-star or five-star?" | 0 | **2** |
+
+Both were shown as `supported`, the status that means "this number is verified". This is the
+worst damage class for this product: a confidently wrong number in the path the product exists
+to make trustworthy.
+
+**Detection.** Found by hand-checking an expected count against a fixture during a
+walkthrough. A failing test was written before any fix.
+
+**Root cause.** The parser took the first rating token and compared for equality, silently
+dropping negation and alternatives. It answered anyway because confidence was attached to the
+*code path*: any question reaching the calculation branch was marked `supported`. Nothing could
+represent "I understood part of this question". Tests missed it because they were written for
+the shapes the parser handled, not from the requirement.
+
+**Fix.** Support exactly three rating conditions (exact, negated, explicit "or" alternatives).
+Anything else (inequalities, compound conditions, ratings nested in averages or themes) gets a
+clarification question instead of a number. Unrated reviews are excluded from rating matches;
+percentage denominators stay as all reviews in scope, and the answer says so.
+
+**Regression tests.** _rating questions preserve negation and explicit alternatives_ ·
+_ambiguous rating expressions clarify instead of silently calculating_ · _low rated share and
+average handle unrated records_ · _rating conditions remain deterministic through every answer
+mode_ (Basic, on-device and OpenAI give identical numbers with the provider budget exhausted).
+
+**Carried forward.** Every calculation path got an explicit clarification branch, now applied
+to scope, date and comparison parsing too. Acceptance cases are written from requirements, not
+the implementation.
+
+---
+
+<a id="pm-2"></a>
+## PM-2: The on-device model could never have loaded
+
+**Impact.** The worker imported Transformers.js from `dist/transformers.web.js`, the package's
+declared browser export. That file isn't self-contained: it has an unresolved bare specifier
+(`onnxruntime-common`), so the dynamic `import()` threw before any model download began. The
+feature could not start in any browser. It shipped off by default behind a "limited evidence"
+label, and the Basic fallback worked, so users lost a feature, not data.
+
+**Why it went unnoticed.** The catch block mapped any error it didn't recognise to "check your
+connection and allow downloads from Hugging Face and jsDelivr". The authoring sandbox really
+did lack model access, so that explanation fit what everyone saw. The project's own documents
+repeated it as the cause.
+
+**Root cause.** The feature had never been executed. Tests used synthetic vectors and covered
+chunking, cosine, ranking and the message protocol, all of which were correct. The one line
+carrying the integration risk was the one line no test touched.
+
+**Fix.**
+- Import the self-contained `dist/transformers.min.js`, with a comment explaining why.
+- Move diagnosis into `describeFailure()`. It names only conditions it actually recognises and
+  otherwise says "could not load" and shows the real message. Four tests include the exact
+  `SyntaxError` above.
+- Add a standalone harness (`scripts/device-harness/`) to reproduce a real run.
+
+Verified by execution: 24 reviews indexed on Chrome 152, seven queries at 22–38 ms.
+
+**What it revealed.** With loading fixed, the feature could be measured for the first time.
+It [missed its release gate](evaluation.md#results-development-split). Two failures were
+stacked, and the first hid the second.
+
+**Still open.** A CI job that loads the runtime in a real browser.
+
+**Lesson.** "We couldn't test it in this environment" deserves the same scepticism as any
+other unverified claim. Checking would have taken an hour.
+
+---
+
+<a id="pm-3"></a>
+## PM-3: AI answers labelled "supported" when only the quote was checked
+
+**Impact.** The OpenAI path set `status: "supported"` whenever one model-supplied quote of 10+
+characters matched source text, and its summary said "AI found N supported review examples".
+Matching proves the quote exists. It says nothing about whether the quote supports the model's
+claim, so a genuine "Login fails every morning" quote paired with "customers are delighted with
+login" would have been presented as supported. No live-provider run had happened, so no real
+user saw a wrong answer; the exposure was the label's meaning.
+
+**Detection.** Code review on 2026-12-18, three months after PM-1's fix.
+
+**Root cause.** The same as PM-1. Confidence came from reaching a code path, not from what was
+verified. PM-1's action ("confidence is derived from how much was verified") was applied to the
+rating parser but not audited across the other answer paths.
+
+**Fix.** A new status, `interpreted` ("quotes verified · claims not checked"), for AI findings.
+`supported` is reserved for results produced or matched entirely by code
+([DEC-11](decisions.md#dec-11)). Regression test: _a verified quote never makes a model claim
+'supported'_, which uses a claim that contradicts its genuine quote and fails on the previous
+code.
+
+**Carried forward.** Each answer path's status is now checked against one question: what did
+code actually verify? Measuring claim support itself (a faithfulness evaluation) remains open
+([ISS-04](risks.md#issues)).

@@ -114,7 +114,7 @@ test("billing failures distinguish quota, spending and temporary limits", () => 
 // A misdiagnosed error is worse than an unexplained one. The previous handler mapped ANY
 // unrecognised failure to "check your connection", which is how a module-resolution
 // SyntaxError was reported as a network problem for three weeks and why every project
-// document recorded the wrong cause. See docs/delivery/postmortem-device-model-load.md.
+// document recorded the wrong cause. See docs/postmortems.md (PM-2).
 test("unrecognised failures are not given an invented cause", () => {
   // The exact error that fooled this project.
   const real =
