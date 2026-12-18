@@ -59,9 +59,10 @@ answer path now has to earn `supported` explicitly.
 - **QA:** two rounds, 21 defects and then a 50-item adversarial report: denominators, query
   parsing, negation, CSV edge cases, scoping, security headers. All were closed with
   regression tests ([PR #1](https://github.com/Saahil-Gupta1997/reviewlens/pull/1)).
-- **Defects:** three [postmortems](postmortems.md). Two share a root cause, showing confidence
-  the code hadn't earned; the second was found three months after the first was fixed, by
-  auditing other paths for the same pattern.
+- **Defects:** three [postmortems](postmortems.md). Two share a root cause: showing confidence
+  the code hadn't earned. The second surfaced in code review three months after the first was
+  fixed, so every other answer path was audited for the same pattern, and "limited" became the
+  default that a path must override.
 - **Scope cuts:** on-device retrieval (failed its gate), scale beyond 2,000 reviews per dataset
   ([DEC-07](decisions.md#dec-07)), and public multi-tenant hosting (no authenticated identity).
   The static demo makes the product visible without that risk ([DEC-12](decisions.md#dec-12)).
