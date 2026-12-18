@@ -21,6 +21,7 @@ Status: **Active** · **Superseded** · **Answered**
 | [DEC-11](#dec-11) | A matched quote never makes a model claim "supported" | 2026-12-18 | Active | Two-way |
 | [DEC-12](#dec-12) | Publish the demo as a static, client-side build | 2026-12-18 | Active | Two-way |
 | [DEC-13](#dec-13) | Keep on-device retrieval closed: the blocker is indexing cost, not quality | 2026-12-18 | Active | Two-way |
+| [DEC-14](#dec-14) | Replace keyword retrieval with BM25; word overlap alone is never "supported" | 2026-12-18 | Active | Two-way |
 
 Dates before 2026-09-11 predate the repository: the build happened in a sandbox without
 version control and was exported as one commit (see the README).
@@ -203,3 +204,45 @@ route to it.
 **Would reverse it.** A configuration that indexes 2,000 reviews within 60 s on the same class
 of machine, for example multi-threaded WebAssembly, WebGPU, or indexing in the background with
 the index kept between visits, measured under the same bar.
+
+<a id="dec-14"></a>
+## DEC-14: Replace keyword retrieval with BM25; word overlap alone is never "supported"
+
+The app-reviews study measured BM25 as a baseline and found it better than the shipped
+retriever by +0.15 nDCG@10 (95% CI +0.08 to +0.23), with no download and sub-millisecond
+queries. It also found basic mode labelling 6 of 8 off-topic questions `supported`
+([PM-4](postmortems.md#pm-4)). Both changed on 2026-12-18:
+
+- `searchEvidence` ranks with BM25 (`lib/reviewlens/bm25.ts`), a port checked identical to the
+  evaluated copy. Two rules the product already had stay on top: generic question words are
+  ignored, and a complaint question about a named theme never cites a positive mention of it.
+- An evidence answer is `supported` only when at least three cited reviews are classified under
+  a theme the question names. Anything else is `limited`.
+
+**Measured after the decision,** so this is a check, not a pre-registered test. On the study's
+test questions the shipped retriever scores nDCG@10 0.597 against 0.413 before, +0.18 (95% CI
++0.11 to +0.27). It beats the old retriever on questions that name a theme as well as on those
+that don't. All 8 off-topic questions are now `limited`.
+
+**Cost.**
+
+- **Fewer answers are `supported`.** On real reviews, 36 of the 46 answerable test questions
+  are now `limited`, against 0 before. Most questions name no theme, and nothing checks that
+  word matches are on topic. The label is less flattering and now true.
+- **The CI regression gate was re-pinned.** On the 24-review fixture: recall 0.200 → 0.133 and
+  precision 0.180 → 0.300. The whole recall drop is one question (D4, _"Who is happy with
+  signing in?"_), where the old retriever returned every login review, complaints included.
+  Bounds moved from recall ≥ 0.19 and precision ≥ 0.17 to ≥ 0.12 and ≥ 0.29. Moving a gate to
+  pass a build is what this log exists to prevent, so the reason is recorded here: the fixture
+  was built to defeat keyword search and has five questions, and the representative study is
+  the better evidence.
+- **The demo answers one question less fully.** On the fictional demo data, _"What are EU
+  customers saying about login?"_ now cites 2 reviews, labelled `limited`, instead of 4. The
+  demo's login reviews use the taxonomy's synonyms ("sign in", "password"), which BM25 doesn't
+  expand. The GIF was re-captured to show this.
+
+**Would reverse it.** A retriever that beats this one on the study's dev questions and then on
+test; for example BM25 with the taxonomy's synonyms as query expansion, which would recover
+the demo case. A relevance check calibrated on labelled data could earn `supported` for
+free-text questions.
+

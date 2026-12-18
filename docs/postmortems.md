@@ -1,13 +1,14 @@
 # Postmortems
 
-Three defects, two root causes. Two of the three showed confidence the code had not earned. The
-third was a code path no test executed.
+Four defects, two root causes. Three of the four showed confidence the code had not earned.
+The other was a code path no test executed.
 
 | # | Defect | Severity | Root cause | State |
 | --- | --- | --- | --- | --- |
 | [PM-1](#pm-1) | Rating questions returned wrong counts labelled "supported" | High | Confidence came from which branch ran, not how much of the question was understood | Fixed, regression-tested |
 | [PM-2](#pm-2) | On-device model could not load in any browser; reported as a network problem | Critical (feature-level) | The feature was never executed, and the error handler guessed a cause | Fixed; feature then measured and cut |
 | [PM-3](#pm-3) | AI answers labelled "supported" when only the quote was checked | Medium | Same as PM-1, in the generation path | Fixed, regression-tested |
+| [PM-4](#pm-4) | Basic mode labelled off-topic word matches "supported" | High | Same as PM-1, hidden by a test set written in the product's own vocabulary | Fixed, regression-tested |
 
 ---
 
@@ -113,3 +114,35 @@ code.
 **Carried forward.** Each answer path's status is now checked against one question: what did
 code actually verify? Measuring claim support itself (a faithfulness evaluation) remains open
 ([ISS-04](risks.md#issues)).
+
+<a id="pm-4"></a>
+## PM-4: Basic mode labelled off-topic word matches "supported"
+
+**Impact.** Asked _"Do users like the cryptocurrency wallet?"_ about an email app, basic mode
+returned eight reviews and labelled the answer `supported`. On 1,560 real reviews it did this
+for 6 of 8 off-topic questions. When a question named no theme in the taxonomy, three reviews
+sharing any word, such as "users", counted as support. Basic mode is the default and the live
+demo, so this is the label most readers would see.
+
+**Detection.** The [app-reviews study](evaluation.md#the-2026-12-study-real-reviews) on
+2026-12-18, which recorded the whole answer path's status for every question, not only the
+retriever's ranking. The 24 acceptance checks and the 24-review fixture never caught it: both
+were written with the taxonomy's own vocabulary, so a question with no known theme and a
+spurious word match never occurred in them.
+
+**Root cause.** PM-1's again, a third time. After PM-3, every answer path was audited with one
+question: what did code verify? This path passed the audit because a word match counts as
+"matched by code" ([RISK-12](risks.md#ai-failure-modes-and-their-controls)). The control was
+defined loosely enough to let it through.
+
+**Fix.** An evidence answer is `supported` only when at least three cited reviews were
+classified under a theme the question names; anything else is `limited`, and its summary says
+the reviews share words with the question but weren't checked as on topic
+([DEC-14](decisions.md#dec-14)). All 8 off-topic questions are now `limited`. Regression test:
+_word overlap alone never makes an evidence answer 'supported' (ISS-10)_, which fails on the
+previous engine.
+
+**Carried forward.** A fictional test set inherits its author's blind spots. Behaviour checks
+now run on real reviews as well: `scripts/eval-lexical.mjs` records every answer's status on
+the real corpus, before and after each change.
+

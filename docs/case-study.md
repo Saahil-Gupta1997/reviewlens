@@ -46,9 +46,10 @@ That test was too narrow to carry the conclusion: 24 fictional reviews and quest
 defeat keyword search. So it was redone, pre-registered, on 1,560 real reviews with
 retrieval-tuned models, hybrids and a reranker. Every one beat keyword search on quality, and
 none could index 2,000 reviews in a browser within the 60-second bound. The cut stands, now
-for the right reason ([DEC-13](decisions.md#dec-13)), and the retest found a cheaper win
+for the right reason ([DEC-13](decisions.md#dec-13)). The retest also found a cheaper win
 (BM25, +0.15 nDCG@10) and an over-claiming answer path that the original test could not have
-caught.
+caught. Both shipped the same day, with the costs written down
+([DEC-14](decisions.md#dec-14), [PM-4](postmortems.md#pm-4)).
 
 **4. Fail closed, not documented** ([DEC-06](decisions.md#dec-06),
 [DEC-11](decisions.md#dec-11)). An unauthenticated identity header went from a README warning
@@ -64,10 +65,11 @@ answer path now has to earn `supported` explicitly.
 - **QA:** two rounds, 21 defects and then a 50-item adversarial report: denominators, query
   parsing, negation, CSV edge cases, scoping, security headers. All were closed with
   regression tests ([PR #1](https://github.com/Saahil-Gupta1997/reviewlens/pull/1)).
-- **Defects:** three [postmortems](postmortems.md). Two share a root cause: showing confidence
+- **Defects:** four [postmortems](postmortems.md). Three share a root cause: showing confidence
   the code hadn't earned. The second surfaced in code review three months after the first was
   fixed, so every other answer path was audited for the same pattern, and "limited" became the
-  default that a path must override.
+  default that a path must override. The third slipped through that audit, because a shared word
+  counted as "matched", and only real reviews exposed it.
 - **Scope cuts:** on-device retrieval (too slow to index in a browser; [DEC-13](decisions.md#dec-13)), scale beyond 2,000 reviews per dataset
   ([DEC-07](decisions.md#dec-07)), and public multi-tenant hosting (no authenticated identity).
   The static demo makes the product visible without that risk ([DEC-12](decisions.md#dec-12)).

@@ -3,14 +3,16 @@
 **Summary.** On-device semantic search was cut in 2026-09 for poor quality, on a test that
 couldn't carry that conclusion: 24 fictional reviews and questions written to defeat keyword
 search. A pre-registered study on 1,560 real app reviews reverses the reason but not the
-decision. Every in-browser retriever beats the shipped keyword search, by up to +0.27 nDCG@10,
+decision. Every in-browser retriever beat the keyword search then shipped, by up to +0.27 nDCG@10,
 but none can index 2,000 reviews within the 60-second bound, so the cut stands on cost
-([DEC-13](decisions.md#dec-13)). The study also found two things worth more than the feature:
+([DEC-13](decisions.md#dec-13)). The study also found two things worth more than the feature,
+and both are now shipped ([DEC-14](decisions.md#dec-14)):
 
-- **BM25 is a free upgrade.** It needs no download, answers in under a millisecond, and beats
-  the shipped retriever by +0.15 nDCG@10 (95% CI +0.08 to +0.23).
-- **Basic mode over-claims.** It labels 6 of 8 off-topic questions `supported`
-  ([ISS-10](risks.md#issues)).
+- **BM25 was a free upgrade.** No download, sub-millisecond queries, and +0.15 nDCG@10 over the
+  old retriever (95% CI +0.08 to +0.23). As shipped, with the product's existing rules on top,
+  it measures +0.18 (+0.11 to +0.27).
+- **Basic mode over-claimed.** It labelled 6 of 8 off-topic questions `supported`. Now all 8
+  are `limited` ([PM-4](postmortems.md#pm-4)).
 
 The labels hold up: on a 100-review blind audit, the author and Claude agree with κ 0.86
 (95% CI 0.82–0.90). Faithfulness of AI answers is not yet measured; the harness for it is built.
@@ -27,24 +29,27 @@ generated [report](../eval/app-reviews/REPORT.md).
 | Corpus | All 1,560 Google Play reviews of the open-source K-9 Mail app in `sealuzh/app_reviews` (2016), pinned by hash. Review text isn't committed: the dataset states no licence |
 | Questions | 73 ordinary product questions. 65 have relevant reviews; 8 ask about topics absent from the corpus. Seeded split: 21 dev, 52 test |
 | Labels | Every review tagged against a frozen 25-topic codebook, so all systems are scored against the same complete relevance set. Labelled by Claude, then checked by the author blind on 100 reviews outside the codebook's own sample: κ 0.86 (95% CI 0.82–0.90) against a pre-set floor of 0.60 ([details](../eval/app-reviews/LABELLING.md#agreement-check)) |
-| Systems | The shipped keyword retriever; BM25; three in-browser embedding models, including the MiniLM model cut in 2026-09; each model fused with BM25; a cross-encoder reranker on the best hybrid |
-| Bar | Written before any system ran, all four required on test. **B1** nDCG@10 at least +0.05 over shipped, interval above 0. **B2** P@5 not below shipped. **B3** abstains on ≥ 80% of absent-topic questions while answering ≥ 90% of the rest. **B4** ≤ 60 MB download, 2,000 reviews indexed in ≤ 60 s, query p95 ≤ 300 ms |
+| Systems | The keyword retriever shipped at the time ("old keyword" below); BM25; three in-browser embedding models, including the MiniLM model cut in 2026-09; each model fused with BM25; a cross-encoder reranker on the best hybrid |
+| Bar | Written before any system ran, all four required on test. **B1** nDCG@10 at least +0.05 over the old keyword retriever, interval above 0. **B2** P@5 not below it. **B3** abstains on ≥ 80% of absent-topic questions while answering ≥ 90% of the rest. **B4** ≤ 60 MB download, 2,000 reviews indexed in ≤ 60 s, query p95 ≤ 300 ms |
 | Costs | Headless Chrome 159 on a Ryzen 7 6800H laptop, single-threaded WebAssembly, one review per call: how the app runs the model |
 
 ### Results (test: 46 questions with answers, 6 without)
 
-| System | nDCG@10 (95% CI) | Δ vs shipped (95% CI) | P@5 | Absent abstained · answerable answered | Download | Index 2,000 | Query p95 |
+| System | nDCG@10 (95% CI) | Δ vs old keyword (95% CI) | P@5 | Absent abstained · answerable answered | Download | Index 2,000 | Query p95 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Shipped keyword | 0.413 (0.331–0.495) | – | 0.409 | 0/6 · 46/46 | 0 | – | in-process |
+| Old keyword | 0.413 (0.331–0.495) | – | 0.409 | 0/6 · 46/46 | 0 | – | in-process |
 | BM25 | 0.564 (0.472–0.655) | +0.151 (0.079–0.230) | 0.552 | 4/6 · 46/46 | 0 | – | 0.3 ms |
 | MiniLM-L6 (cut in 2026-09) | 0.595 (0.506–0.679) | +0.182 (0.096–0.276) | 0.591 | 6/6 · 23/46 | 23.7 MB | 79 s | 22 ms |
 | bge-small-en-v1.5 | 0.663 (0.583–0.739) | +0.250 (0.163–0.342) | 0.648 | 6/6 · 37/46 | 34.7 MB | 153 s | 51 ms |
 | BM25 + bge-small | 0.654 (0.567–0.738) | +0.242 (0.173–0.317) | 0.635 | 4/6 · 46/46 | 34.7 MB | 153 s | 51 ms |
 | BM25 + bge-small + reranker | 0.687 (0.606–0.766) | +0.274 (0.199–0.352) | 0.683 | 6/6 · 30/46 | 58.6 MB | 153 s | 9,771 ms |
+| _Shipped now: BM25 + product rules ([DEC-14](decisions.md#dec-14))_ | _0.597 (0.502–0.690)_ | _+0.184 (0.106–0.267)_ | _0.574_ | _1/6 · 46/46_ | _0_ | _–_ | _in-process_ |
 | **Bar** | | ≥ +0.05, CI > 0 | ≥ 0.409 | ≥ 5/6 · ≥ 42/46 | ≤ 60 MB | ≤ 60 s | ≤ 300 ms |
 
 The other three systems (arctic-embed-xs, alone and fused; MiniLM fused) are in the
-[report](../eval/app-reviews/REPORT.md). Downloads exclude the 22.5 MB model runtime, which
+[report](../eval/app-reviews/REPORT.md). The shipped row, in italics, was measured after
+DEC-14 was taken and is not part of the pre-registered comparison. "Old keyword" is the
+retriever at pre-registration, rebuilt from git for every run. Downloads exclude the 22.5 MB model runtime, which
 any on-device model needs once.
 
 **Decision: the cut stands** ([DEC-13](decisions.md#dec-13)). The pre-registered rule picks
@@ -54,7 +59,7 @@ against the quality bounds, and no bound was moved.
 ### What the results show
 
 1. **The 2026-09 cut used the wrong evidence.** The MiniLM model that was cut beats the
-   shipped retriever by +0.18 here, with an interval well above zero. On real reviews and
+   old keyword retriever by +0.18 here, with an interval well above zero. On real reviews and
    ordinary questions its quality was never the blocker.
 2. **The cost is indexing, not search.** Searches take 22–51 ms. Indexing is the problem: the
    app embeds one review at a time on one thread, about 40 ms per review for MiniLM and 76 ms
@@ -72,35 +77,36 @@ against the quality bounds, and no bound was moved.
    all.
 4. **The reranker helps ranking but can't run in a browser at this size:** +0.03 nDCG@10 over
    its hybrid, at 9.8 s per query (p95).
-5. **BM25 is a free improvement.** No download, under a millisecond, and +0.15 nDCG@10 and
-   +0.14 P@5 over the shipped retriever. It was a pre-registered baseline, not a candidate, so
-   this is an observation rather than a decision. Switching would be a new decision, with the
-   CI gate re-pinned at the new baseline.
+5. **BM25 was a free improvement.** No download, under a millisecond, and +0.15 nDCG@10 and
+   +0.14 P@5 over the old keyword retriever. It was a pre-registered baseline, not a candidate, so
+   switching to it was a separate decision ([DEC-14](decisions.md#dec-14)), taken with the CI
+   gate re-pinned and the costs recorded. It wins on questions that name a theme as well as on
+   those that don't.
 6. **Embeddings help most where the words differ** (descriptive; the groups are small). On the
    16 test questions whose words overlap least with their relevant reviews, BM25 scores 0.39
    and bge-small 0.64. On the 14 with the most overlap, 0.67 and 0.75. That is the direction
    the original feature assumed.
 
-### The basic answer path over-claims
+### The basic answer path, before and after DEC-14
 
-The shipped retriever is one part of the basic answer. The full answer path
-(`answerQuestion`) labels too much as `supported`
-([runs](../eval/app-reviews/runs/basic-answers.json)):
+The retriever is one part of the basic answer. The study also recorded what the whole answer
+path (`answerQuestion`) returns for every question, [before](../eval/app-reviews/runs/basic-answers-before.json)
+and [after](../eval/app-reviews/runs/basic-answers.json) the fix:
 
-| Questions | Labelled |
-| --- | --- |
-| 46 answerable (test) | 44 `supported`, 2 `clarify` |
-| 8 absent-topic (dev and test) | 6 `supported`, 1 `limited`, 1 `clarify` |
+| Questions | Before | After |
+| --- | --- | --- |
+| 46 answerable (test) | 44 `supported`, 2 `clarify` | 10 `supported`, 36 `limited` |
+| 8 off-topic (dev and test) | 6 `supported`, 1 `limited`, 1 `clarify` | 8 `limited` |
 
-Asked _"Do users like the cryptocurrency wallet?"_ of an email app, it returns eight reviews
-and calls the answer `supported`. When a question names no theme in the taxonomy, the path
-falls back to shared words, and three matching reviews count as support. Words like "users"
-are enough. That is the root cause of [PM-1](postmortems.md#pm-1) and
-[DEC-11](decisions.md#dec-11) a third time: confidence taken from the code path, not from what
-was checked. The existing control ([RISK-12](risks.md#ai-failure-modes-and-their-controls)) didn't catch it because a
-word match counts as "matched by code". Separately, 3 of the 65 answerable questions go to
-`clarify` because a word such as "change" or "compare" triggers the comparison route.
-Logged as [ISS-10](risks.md#issues); not yet fixed.
+Before, asked _"Do users like the cryptocurrency wallet?"_ of an email app, it returned eight
+reviews and called the answer `supported`. With no taxonomy theme named, three reviews sharing
+any word, such as "users", counted as support. That was the root cause of
+[PM-1](postmortems.md#pm-1) and [PM-3](postmortems.md#pm-3) a third time
+([PM-4](postmortems.md#pm-4)). Now `supported` needs three cited reviews classified under a
+theme the question names. 35 of the 46 answerable questions name no theme, so their evidence
+is shown as `limited`: on topic or not, nothing has checked it. Separately, 3 of the 65
+answerable questions had gone to `clarify` because "change" or "compare" triggered the
+comparison route; they now get evidence.
 
 ### What this study can't show
 
@@ -242,7 +248,7 @@ What this list asked for in 2026-09, and where it stands:
 
 | Gate | Runs | Bounds | Purpose |
 | --- | --- | --- | --- |
-| Regression | Every CI run (`npm run eval`) | recall ≥ 0.19, precision ≥ 0.17, absent FP ≤ 0.30, p95 ≤ 250 ms | Tripwire pinned at the lexical baseline on the 24-review fixture. Passing means "not worse", not "good" |
+| Regression | Every CI run (`npm run eval`) | recall ≥ 0.12, precision ≥ 0.29, absent FP ≤ 0.30, p95 ≤ 250 ms | Tripwire pinned at the shipped retriever on the 24-review fixture; re-pinned for BM25 by [DEC-14](decisions.md#dec-14). Passing means "not worse", not "good". Moving it to real reviews is [ISS-11](risks.md#issues) |
 | Semantic release | When captured hits are supplied (`--hits`) | recall ≥ 0.70, precision ≥ 0.50, absent FP ≤ 0.25, p95 ≤ 1,500 ms | The bar for shipping semantic retrieval default-on |
 | Holdout | Release candidates only (`--holdout --confirm`) | Same as the candidate's gate | Measured once per candidate; every run is appended to `eval/holdout-runs.log` |
 
@@ -273,7 +279,7 @@ The 2026-12 study. Downloads are pinned and hash-checked; nothing needs a key.
 ```bash
 node scripts/eval-fetch.mjs       # dataset, models and runtime into .cache/ (about 140 MB)
 node scripts/eval-corpus.mjs      # builds the corpus; checks its fingerprint
-node scripts/eval-lexical.mjs     # shipped retriever, BM25, basic answer path
+node scripts/eval-lexical.mjs     # old and shipped retrievers, BM25, basic answer path before/after
 node scripts/eval-dense.mjs       # embedding, hybrid and reranker runs in headless Chrome (about 40 min)
 node scripts/eval-score.mjs       # scores the committed runs into results.json and REPORT.md
 node scripts/eval-agreement.mjs   # label agreement, once labels-author.tsv exists
