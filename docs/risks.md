@@ -20,8 +20,8 @@ disclosure, and is labelled as one.
 | RISK-08 | Provider cost runs away | Unbounded bill on a personal API account | Budget consumed **before** the call; 100 requests/user/UTC day, failures included | Code | `consumeBudget` in `lib/reviewlens/server.ts`; test _daily budget blocks provider requests before an external call_ |
 | RISK-09 | Review text sent to a third party without the user realising | Privacy expectation mismatch; reviews can contain PII | Modes named and separated by mechanism and cost; OpenAI mode needs the user's own key | Disclosure + code | Mode selector; `lib/reviewlens/device-client.ts` |
 | RISK-10 | English keyword rules miss sarcasm, other languages or new domains | Under-counted complaints read as "not a problem" | Coverage percentage shown with every ranking; "unclassified does not mean positive" in answer notes | Disclosure | `lib/reviewlens/intelligence.ts` notes |
-| RISK-11 | Retrieval returns real but irrelevant passages | **Observed:** asked about shipping, semantic retrieval returned a pricing review | Semantic retrieval removed from the supported product ([DEC-09](decisions.md#dec-09)); absent-topic false positives gated | Measured | [Evaluation](evaluation.md#per-case-q8) |
-| RISK-12 | An answer path claims verification by default | The PM-1 / PM-3 failure class: a wrong result shown as verified | Answers default to `limited`; `supported` is set explicitly only where code computed or matched the result | Code | Test _'supported' is only ever set by a path that computed or matched its result_ |
+| RISK-11 | Retrieval returns real but irrelevant passages | **Observed twice:** asked about shipping, semantic retrieval returned a pricing review (2026-09); the shipped keyword retriever returns reviews for all 8 off-topic questions on real data (2026-12) | Semantic retrieval not in the product ([DEC-13](decisions.md#dec-13)); absent-topic false positives gated on the fixture. Basic mode still labels such answers `supported` ([ISS-10](#issues)) | Measured; control incomplete | [Evaluation](evaluation.md#the-basic-answer-path-over-claims) |
+| RISK-12 | An answer path claims verification by default | The PM-1 / PM-3 failure class: a wrong result shown as verified | Answers default to `limited`; `supported` is set explicitly only where code computed or matched the result. **Gap:** a shared-word match counts as "matched" ([ISS-10](#issues)) | Code | Test _'supported' is only ever set by a path that computed or matched its result_ |
 
 ## Open risks
 
@@ -32,7 +32,7 @@ affected feature.
 | --- | --- | --- | --- | --- | --- |
 | RSK-03 | Keyword theme rules under-count complaints in unfamiliar domains, languages or sarcasm | 4 | 4 | **16** | Coverage shown with every ranking. The taxonomy is fixed and mixes software, hardware and hospitality terms; an LLM or embedding classifier evaluated against the rules is the obvious next candidate |
 | RSK-05 | Generated interpretations are faithful to quotes but wrong in claim | 3 | 4 | **12** | Opt-in, user-funded, labelled `interpreted`. Blocked from any quality claim until ISS-04 is closed |
-| RSK-06 | Evaluation set too small and single-annotator to support conclusions beyond "this failed" | 4 | 3 | **12** | Conclusions narrowed to this configuration and sample; see [evaluation](evaluation.md#what-would-make-the-numbers-trustworthy) |
+| RSK-06 | Retrieval labels come from one labeller (Claude) until the blind audit is in | 3 | 3 | 9 | Was 12 on the 24-review set. Now 1,560 real reviews and 73 questions with intervals; results marked provisional until κ ≥ 0.60 ([evaluation](evaluation.md#what-would-make-the-numbers-trustworthy)) |
 | RSK-07 | Provider cost runs away | 2 | 4 | 8 | Controlled by RISK-08 |
 | RSK-08 | A reader can't try the product and judges it from the README | 3 | 3 | 9 | Static demo ([DEC-12](decisions.md#dec-12)); was 15 before it existed |
 | RSK-09 | The AI mode's default model, `gpt-4.1-mini`, is shut down by OpenAI on 2027-01-14; every AI answer that uses the default then fails | 5 | 3 | **15** | Change the default before 2027-01-14, to the model that wins the answer evaluation (`scripts/eval-answers.mjs`) against OpenAI's named replacement on the same evidence. Users can already override the model in settings. Basic analysis is unaffected |
@@ -43,9 +43,10 @@ affected feature.
 | --- | --- | --- | --- |
 | ISS-01 | Tenant isolation depends on an unauthenticated gateway header | Mitigated (fails closed), not fixed | Signed session or mTLS between gateway and Worker |
 | ISS-02 | Import discards the source `review_id` and assigns a UUID | Open | Persist the source ID alongside the internal one (migration). The eval harness bypasses import to keep labels addressable |
-| ISS-04 | Generated-answer faithfulness is unmeasured | Open | Labelled claim-support rubric; an LLM judge calibrated against human labels |
+| ISS-04 | Generated-answer faithfulness is unmeasured | Open; harness built | Run `scripts/eval-answers.mjs` against a live model, then judge claim support per finding and audit a sample by hand ([evaluation](evaluation.md#the-ai-answer-path)) |
 | ISS-05 | No demo a reader can open | Closed 2026-12-18 by the static demo ([DEC-12](decisions.md#dec-12)) | — |
-| ISS-09 | No CI job loads the on-device runtime | Open | Browser-capable CI job ([PM-2](postmortems.md#pm-2)) |
+| ISS-09 | No CI job loads the on-device runtime | Open | Browser-capable CI job ([PM-2](postmortems.md#pm-2)). `scripts/eval-dense.mjs` already drives it in headless Chrome; CI doesn't run it |
+| ISS-10 | Basic mode labels word-overlap evidence `supported`: 6 of 8 off-topic questions, such as a cryptocurrency wallet asked of an email app | Open (found 2026-12-18) | When no taxonomy theme matches, label the answer `limited`, or require a calibrated relevance check before `supported`. Also stop "change" and "compare" alone from forcing the comparison route ([evaluation](evaluation.md#the-basic-answer-path-over-claims)) |
 
 Closed earlier: ISS-03 (model never executed; closed 2026-09-12), ISS-06 (pre-repository
 history; provenance stated in the README), ISS-07 (semantic gate failed; closed by DEC-09),
@@ -56,10 +57,10 @@ ISS-08 (error handler guessed causes; fixed in [PM-2](postmortems.md#pm-2)).
 | ID | Assumption | If wrong | Status |
 | --- | --- | --- | --- |
 | ASM-01 | Product teams want traceable evidence more than fluent summaries | The product optimises the wrong thing | **Untested.** Needs user research |
-| ASM-02 | MiniLM beats keyword search on paraphrased questions | The semantic feature has no justification | **Not supported** for this configuration on this data ([evaluation](evaluation.md)) |
+| ASM-02 | MiniLM beats keyword search on paraphrased questions | The semantic feature has no justification | **Supported on real reviews** (provisional): +0.18 nDCG@10 over the shipped retriever, CI +0.10 to +0.28. The 2026-09 "not supported" came from a 24-review set built to defeat keywords. Moot for the product until indexing is fast enough ([DEC-13](decisions.md#dec-13)) |
 | ASM-03 | A first-run model download is acceptable in exchange for no API cost | Adoption stalls at the download | Moot while on-device retrieval is closed |
 | ASM-04 | 2,000 reviews per dataset covers a real investigation | The ceiling blocks the use case | Untested; [DEC-07](decisions.md#dec-07) records where the design breaks |
-| ASM-05 | One annotator's relevance labels approximate a product manager's judgement | Every evaluation number measures the wrong target | Untested; needs a second annotator |
+| ASM-05 | One annotator's relevance labels approximate a product manager's judgement | Every evaluation number measures the wrong target | **Being tested:** the author blind-labels 100 reviews; agreement decides whether results stand |
 
 ## Accepted, uncontrolled
 

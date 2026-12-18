@@ -25,28 +25,30 @@ A portfolio project by **Saahil Gupta** for AI product and technical program man
 - **Confidence must be earned.** Answers default to "limited". Only results computed or
   matched by code are labelled supported; AI findings are labelled "quotes verified · claims
   not checked" until faithfulness is measured. ([DEC-11](docs/decisions.md#dec-11),
-  [postmortems](docs/postmortems.md))
-- **A bar before the measurement.** The headline feature, on-device semantic search, had a
-  release bar written down before any result existed. It missed on three of four bounds and was
-  cut without moving the bar. ([Evaluation](docs/evaluation.md))
+  [postmortems](docs/postmortems.md)) The latest evaluation found one path where a shared word
+  counts as a match; it is logged as [ISS-10](docs/risks.md#issues).
+- **A bar before the measurement, and a retest when the test was wrong.** On-device semantic
+  search missed a bar set in advance and was cut. That test used 24 fictional reviews, so it
+  was redone, pre-registered, on 1,560 real ones. Quality turned out fine and cost didn't: the
+  cut stands, for a different reason. ([Evaluation](docs/evaluation.md),
+  [DEC-13](docs/decisions.md#dec-13))
 
-## What the evaluation does and doesn't show
+## What the evaluation shows
 
-| Retriever | Recall@5 | Precision | Absent-topic false positives | Status |
+1,560 real app reviews, 73 questions, bar written before any system ran. Test split, 95%
+intervals in brackets. **Provisional** until the author's blind labels give an agreement score.
+
+| Retriever | nDCG@10 | vs shipped | Index 2,000 reviews in-browser | Outcome |
 | --- | --- | --- | --- | --- |
-| Keyword (shipped) | 0.200 | 0.180 | 0 of 2 | Supported |
-| MiniLM on-device, q8 | 0.267 | 0.320 | 1 of 2 | Cut |
-| **Release bar** | ≥ 0.70 | ≥ 0.50 | rate ≤ 0.25 | |
+| Keyword (shipped) | 0.41 | – | – | Shipped |
+| BM25 | 0.56 | +0.15 (+0.08 to +0.23) | none needed | Free upgrade, not yet adopted |
+| Best embedding model (bge-small) | 0.66 | +0.25 (+0.16 to +0.34) | 153 s | Too slow to index |
+| Hybrid + reranker | 0.69 | +0.27 (+0.20 to +0.35) | 153 s, 9.8 s per query | Too slow |
+| **Bar** | | ≥ +0.05, interval above 0 | ≤ 60 s | |
 
-The failure holds up on a small sample: semantic recall's 95% interval tops out at 0.67, below
-the bar. Two things it does **not** show:
-
-- **That semantic beats keyword.** The difference has an interval from −0.20 to +0.40.
-- **That semantic retrieval can't work here.** The development questions were written to
-  defeat keyword search, and a retrieval-tuned model, hybrid ranking or a reranker were never
-  tried.
-
-The [evaluation](docs/evaluation.md) covers both, along with what a credible next attempt needs.
+No in-browser system met the cost bound, so none was a candidate and the cut stands. The
+[evaluation](docs/evaluation.md) covers what that does and doesn't show, and what would reopen
+it. Faithfulness of AI answers is not yet measured.
 
 ## Modes
 
@@ -54,7 +56,7 @@ The [evaluation](docs/evaluation.md) covers both, along with what a credible nex
 | --- | --- | --- |
 | Basic analysis | Deterministic calculations, keyword theme rules, keyword retrieval | Supported, and in the live demo |
 | OpenAI RAG | Server-side embeddings and generation with the user's own key; quotes verified against source | Opt-in. Claims labelled unchecked: live faithfulness is unmeasured |
-| On-device semantic search | MiniLM in a browser worker | Cut after evaluation; source and harness kept in `scripts/device-harness/` |
+| On-device semantic search | MiniLM in a browser worker | Cut: ranks better than keyword search on real reviews, but indexing is too slow ([DEC-13](docs/decisions.md#dec-13)). Source and harness kept in `scripts/device-harness/` |
 
 ## Run it
 

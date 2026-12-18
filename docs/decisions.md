@@ -16,10 +16,11 @@ Status: **Active** · **Superseded** · **Answered**
 | [DEC-06](#dec-06) | Refuse to serve without a declared identity gateway | 2026-09-12 | Active | Two-way |
 | [DEC-07](#dec-07) | Cap datasets at 2,000 reviews; do not build for scale | 2026-09-12 | Active | Two-way |
 | [DEC-08](#dec-08) | Label data and measure a baseline before the next retrieval change | 2026-09-12 | Active | Two-way |
-| [DEC-09](#dec-09) | Close on-device retrieval as a product feature; keep it as an experiment | 2026-09-12 | Active | Two-way |
+| [DEC-09](#dec-09) | Close on-device retrieval as a product feature; keep it as an experiment | 2026-09-12 | Superseded by DEC-13 | Two-way |
 | [DEC-10](#dec-10) | Semantic latency requires paired browser timings, or it is not measured | 2026-09-12 | Active | Two-way |
 | [DEC-11](#dec-11) | A matched quote never makes a model claim "supported" | 2026-12-18 | Active | Two-way |
 | [DEC-12](#dec-12) | Publish the demo as a static, client-side build | 2026-12-18 | Active | Two-way |
+| [DEC-13](#dec-13) | Keep on-device retrieval closed: the blocker is indexing cost, not quality | 2026-12-18 | Active (provisional) | Two-way |
 
 Dates before 2026-09-11 predate the repository: the build happened in a sandbox without
 version control and was exported as one commit (see the README).
@@ -120,8 +121,14 @@ measured on it, and the acceptance bar is written into `eval/thresholds.json`.
 **Why.** This release built the feature first and measured afterwards. The labelling could
 have been done in week one.
 
+**Followed 2026-12-18.** The [app-reviews study](evaluation.md#the-2026-12-study-real-reviews)
+was pre-registered, and every review labelled, before any system ran.
+
 <a id="dec-09"></a>
 ## DEC-09: Close on-device retrieval as a product feature; keep it as an experiment
+
+**Superseded 2026-12-18 by [DEC-13](#dec-13),** which keeps the feature closed for a different
+reason: on real reviews the quality was fine and the cost was not.
 
 q8 and fp32 MiniLM both missed the release gate on the development set. The feature is removed
 from the supported workflow. Source, captured data and the standalone harness stay for
@@ -170,3 +177,29 @@ the visitor's own browser, so there is no server, no tenancy and no shared data 
 **Cost.** The static demo has no OpenAI mode and no server-side history. It uses the same
 analytics code as the server (`lib/reviewlens/`), so answers match; the API adapter is
 separate code with its own tests.
+
+<a id="dec-13"></a>
+## DEC-13: Keep on-device retrieval closed: the blocker is indexing cost, not quality
+
+DEC-09 closed on-device retrieval because MiniLM missed a quality bar on 24 fictional reviews.
+A [pre-registered study](evaluation.md#the-2026-12-study-real-reviews) on 1,560 real reviews
+retested it with two retrieval-tuned models, hybrids with BM25 and a reranker. Every system
+beat the shipped keyword retriever on nDCG@10, the best by +0.27 (95% CI +0.20 to +0.35). None
+met the cost bound: indexing 2,000 reviews took 79–153 s in a single-threaded browser against a
+60 s bound. The pre-registered rule tests only a candidate that meets the cost bound, so none
+was tested, and no bound was moved.
+
+**Why keep the 60 s bound.** A user who imports reviews and waits two and a half minutes before
+the first answer has a worse product than one using keyword search, which answers at once.
+The bound was set before measurement for that reason; relaxing it after seeing the results
+would make the bar meaningless.
+
+**Cost.** Better ranking is left unused. The measured gap is large enough to be worth a cheaper
+route to it.
+
+**Provisional** until the author's blind labels give an agreement score
+([labelling record](../eval/app-reviews/LABELLING.md#agreement-check)).
+
+**Would reverse it.** A configuration that indexes 2,000 reviews within 60 s on the same class
+of machine, for example multi-threaded WebAssembly, WebGPU, or indexing in the background with
+the index kept between visits, measured under the same bar.

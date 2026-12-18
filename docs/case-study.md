@@ -42,8 +42,13 @@ customer's mouth.
 ([evaluation](evaluation.md)). On-device semantic search was the headline feature. The release
 bar (recall ≥ 0.70, precision ≥ 0.50, absent-topic false positives ≤ 0.25) was written down
 before any result existed. It scored 0.267 / 0.320 / 0.50 and was cut, with no threshold moved.
-The experiment's scope was narrower than it should have been, and the
-[evaluation](evaluation.md#what-the-experiment-did-not-test) says what it left untested.
+That test was too narrow to carry the conclusion: 24 fictional reviews and questions written to
+defeat keyword search. So it was redone, pre-registered, on 1,560 real reviews with
+retrieval-tuned models, hybrids and a reranker. Every one beat keyword search on quality, and
+none could index 2,000 reviews in a browser within the 60-second bound. The cut stands, now
+for the right reason ([DEC-13](decisions.md#dec-13)), and the retest found a cheaper win
+(BM25, +0.15 nDCG@10) and an over-claiming answer path that the original test could not have
+caught.
 
 **4. Fail closed, not documented** ([DEC-06](decisions.md#dec-06),
 [DEC-11](decisions.md#dec-11)). An unauthenticated identity header went from a README warning
@@ -63,7 +68,7 @@ answer path now has to earn `supported` explicitly.
   the code hadn't earned. The second surfaced in code review three months after the first was
   fixed, so every other answer path was audited for the same pattern, and "limited" became the
   default that a path must override.
-- **Scope cuts:** on-device retrieval (failed its gate), scale beyond 2,000 reviews per dataset
+- **Scope cuts:** on-device retrieval (too slow to index in a browser; [DEC-13](decisions.md#dec-13)), scale beyond 2,000 reviews per dataset
   ([DEC-07](decisions.md#dec-07)), and public multi-tenant hosting (no authenticated identity).
   The static demo makes the product visible without that risk ([DEC-12](decisions.md#dec-12)).
 

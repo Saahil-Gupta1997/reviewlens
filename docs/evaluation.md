@@ -1,13 +1,132 @@
 # Evaluation
 
-**Summary.** On-device semantic retrieval was given a bar before it was measured, missed it on
-three of four bounds, and was cut ([DEC-09](decisions.md#dec-09)). The failure is clear even
-on a small sample: the upper end of semantic recall's confidence interval is below the bar.
-The comparison with keyword search is not: on this data the two cannot be told apart.
-The experiment also left the standard alternatives untested, so it closes one configuration,
-not the question.
+**Summary.** On-device semantic search was cut in 2026-09 for poor quality, on a test that
+couldn't carry that conclusion: 24 fictional reviews and questions written to defeat keyword
+search. A pre-registered study on 1,560 real app reviews reverses the reason but not the
+decision. Every in-browser retriever beats the shipped keyword search, by up to +0.27 nDCG@10,
+but none can index 2,000 reviews within the 60-second bound, so the cut stands on cost
+([DEC-13](decisions.md#dec-13)). The study also found two things worth more than the feature:
 
-## What is measured, and on what
+- **BM25 is a free upgrade.** It needs no download, answers in under a millisecond, and beats
+  the shipped retriever by +0.15 nDCG@10 (95% CI +0.08 to +0.23).
+- **Basic mode over-claims.** It labels 6 of 8 off-topic questions `supported`
+  ([ISS-10](risks.md#issues)).
+
+These results are **provisional** until the author's blind labels give an agreement score.
+Faithfulness of AI answers is not yet measured; the harness for it is built.
+
+## The 2026-12 study: real reviews
+
+Method in the [pre-registration](../eval/app-reviews/PREREGISTRATION.md), committed before any
+review was labelled or any system ran. Labelling and deviations in the
+[labelling record](../eval/app-reviews/LABELLING.md). Every number below comes from the
+generated [report](../eval/app-reviews/REPORT.md).
+
+| | |
+| --- | --- |
+| Corpus | All 1,560 Google Play reviews of the open-source K-9 Mail app in `sealuzh/app_reviews` (2016), pinned by hash. Review text isn't committed: the dataset states no licence |
+| Questions | 73 ordinary product questions. 65 have relevant reviews; 8 ask about topics absent from the corpus. Seeded split: 21 dev, 52 test |
+| Labels | Every review tagged against a frozen 25-topic codebook, so all systems are scored against the same complete relevance set. Labelled by Claude; the author blind-labels a 100-review audit sample, and κ below 0.60 keeps everything provisional |
+| Systems | The shipped keyword retriever; BM25; three in-browser embedding models, including the MiniLM model cut in 2026-09; each model fused with BM25; a cross-encoder reranker on the best hybrid |
+| Bar | Written before any system ran, all four required on test. **B1** nDCG@10 at least +0.05 over shipped, interval above 0. **B2** P@5 not below shipped. **B3** abstains on ≥ 80% of absent-topic questions while answering ≥ 90% of the rest. **B4** ≤ 60 MB download, 2,000 reviews indexed in ≤ 60 s, query p95 ≤ 300 ms |
+| Costs | Headless Chrome 159 on a Ryzen 7 6800H laptop, single-threaded WebAssembly, one review per call: how the app runs the model |
+
+### Results (test: 46 questions with answers, 6 without)
+
+| System | nDCG@10 (95% CI) | Δ vs shipped (95% CI) | P@5 | Absent abstained · answerable answered | Download | Index 2,000 | Query p95 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shipped keyword | 0.413 (0.331–0.495) | – | 0.409 | 0/6 · 46/46 | 0 | – | in-process |
+| BM25 | 0.564 (0.472–0.655) | +0.151 (0.079–0.230) | 0.552 | 4/6 · 46/46 | 0 | – | 0.3 ms |
+| MiniLM-L6 (cut in 2026-09) | 0.595 (0.506–0.679) | +0.182 (0.096–0.276) | 0.591 | 6/6 · 23/46 | 23.7 MB | 79 s | 22 ms |
+| bge-small-en-v1.5 | 0.663 (0.583–0.739) | +0.250 (0.163–0.342) | 0.648 | 6/6 · 37/46 | 34.7 MB | 153 s | 51 ms |
+| BM25 + bge-small | 0.654 (0.567–0.738) | +0.242 (0.173–0.317) | 0.635 | 4/6 · 46/46 | 34.7 MB | 153 s | 51 ms |
+| BM25 + bge-small + reranker | 0.687 (0.606–0.766) | +0.274 (0.199–0.352) | 0.683 | 6/6 · 30/46 | 58.6 MB | 153 s | 9,771 ms |
+| **Bar** | | ≥ +0.05, CI > 0 | ≥ 0.409 | ≥ 5/6 · ≥ 42/46 | ≤ 60 MB | ≤ 60 s | ≤ 300 ms |
+
+The other three systems (arctic-embed-xs, alone and fused; MiniLM fused) are in the
+[report](../eval/app-reviews/REPORT.md). Downloads exclude the 22.5 MB model runtime, which
+any on-device model needs once.
+
+**Decision: the cut stands** ([DEC-13](decisions.md#dec-13)). The pre-registered rule picks
+one candidate, the best on dev among systems that meet B4. None does, so none was tested
+against the quality bounds, and no bound was moved.
+
+### What the results show
+
+1. **The 2026-09 cut used the wrong evidence.** The MiniLM model that was cut beats the
+   shipped retriever by +0.18 here, with an interval well above zero. On real reviews and
+   ordinary questions its quality was never the blocker.
+2. **The cost is indexing, not search.** Searches take 22–51 ms. Indexing is the problem: the
+   app embeds one review at a time on one thread, about 40 ms per review for MiniLM and 76 ms
+   for bge-small. Batching 16 reviews per call was slower in a smoke test (21.6 s against
+   8.9 s for 200 reviews), so the obvious fix doesn't help. Multi-threading, WebGPU, or
+   indexing in the background and keeping the index between visits might. None was tested;
+   each would be a new candidate under a bar set first. A slower phone would make this worse.
+3. **No score threshold makes abstention work.** Thresholds set on dev transfer badly. The
+   pure embedding systems abstain on every absent-topic question but also refuse 9–23 of the
+   46 answerable ones. BM25 and the hybrids answer everything, including 2 of the 6
+   absent-topic questions. Absent and answerable scores overlap: for bge-small, the absent
+   questions' top scores run 0.60–0.67 while a tenth of answerable questions score below
+   0.66. The [2026-09 threshold sweep](#threshold-sweep) found the same. Abstention needs a
+   different mechanism, such as checking that the question's topic occurs in the corpus at
+   all.
+4. **The reranker helps ranking but can't run in a browser at this size:** +0.03 nDCG@10 over
+   its hybrid, at 9.8 s per query (p95).
+5. **BM25 is a free improvement.** No download, under a millisecond, and +0.15 nDCG@10 and
+   +0.14 P@5 over the shipped retriever. It was a pre-registered baseline, not a candidate, so
+   this is an observation rather than a decision. Switching would be a new decision, with the
+   CI gate re-pinned at the new baseline.
+6. **Embeddings help most where the words differ** (descriptive; the groups are small). On the
+   16 test questions whose words overlap least with their relevant reviews, BM25 scores 0.39
+   and bge-small 0.64. On the 14 with the most overlap, 0.67 and 0.75. That is the direction
+   the original feature assumed.
+
+### The basic answer path over-claims
+
+The shipped retriever is one part of the basic answer. The full answer path
+(`answerQuestion`) labels too much as `supported`
+([runs](../eval/app-reviews/runs/basic-answers.json)):
+
+| Questions | Labelled |
+| --- | --- |
+| 46 answerable (test) | 44 `supported`, 2 `clarify` |
+| 8 absent-topic (dev and test) | 6 `supported`, 1 `limited`, 1 `clarify` |
+
+Asked _"Do users like the cryptocurrency wallet?"_ of an email app, it returns eight reviews
+and calls the answer `supported`. When a question names no theme in the taxonomy, the path
+falls back to shared words, and three matching reviews count as support. Words like "users"
+are enough. That is the root cause of [PM-1](postmortems.md#pm-1) and
+[DEC-11](decisions.md#dec-11) a third time: confidence taken from the code path, not from what
+was checked. The existing control ([RISK-12](risks.md#ai-failure-modes-and-their-controls)) didn't catch it because a
+word match counts as "matched by code". Separately, 3 of the 65 answerable questions go to
+`clarify` because a word such as "change" or "compare" triggers the comparison route.
+Logged as [ISS-10](risks.md#issues); not yet fixed.
+
+### What this study can't show
+
+- **Other products.** One app, one store, one year, English only.
+- **Unbiased questions.** One person wrote them, knowing the codebook.
+- **Detail-level relevance.** A review on the right topic but the wrong detail still counts.
+- **Labels beyond one labeller,** until the audit is in.
+- **Costs on other devices.** One laptop was measured.
+
+## The AI answer path
+
+**Not yet measured.** [`scripts/eval-answers.mjs`](../scripts/eval-answers.mjs) runs the 52 test
+questions through the shipped prompt and quote check, which now live in
+`lib/reviewlens/rag.ts` and are shared with the server, so the evaluation tests the shipped
+code. It records how often each model answers and abstains, how many quotes pass the check,
+and whether the cited reviews are relevant by the labels, then whether each verified quote
+actually supports its claim. It works with any OpenAI-compatible endpoint: the user's own key
+or a local open model. The planned comparison is the current default, `gpt-4.1-mini`, against
+its replacement; OpenAI shuts the default down on 2027-01-14 ([RSK-09](risks.md#open-risks)).
+
+## The 2026-09 experiment (superseded)
+
+The first evaluation, kept because the decision log and postmortems cite it. Its conclusion is
+replaced by the study above.
+
+### What is measured, and on what
 
 | | |
 | --- | --- |
@@ -21,7 +140,7 @@ shows the questions do what they were built to do. It does **not** show how ofte
 phrase questions without the reviews' vocabulary. That frequency is the number that would
 justify a semantic feature, and it has not been measured.
 
-## Metrics
+### Metrics
 
 | Metric | Definition |
 | --- | --- |
@@ -31,26 +150,7 @@ justify a semantic feature, and it has not been measured.
 | Absent-topic false positives | Absent-topic questions returning anything ÷ absent-topic questions. With two questions this can only be 0, 0.5 or 1 |
 | Latency | Lexical: in-process. Semantic: paired browser worker round-trips ([DEC-10](decisions.md#dec-10)), excluding model download and indexing |
 
-## Gates
-
-| Gate | Runs | Bounds | Purpose |
-| --- | --- | --- | --- |
-| Regression | Every CI run (`npm run eval`) | recall ≥ 0.19, precision ≥ 0.17, absent FP ≤ 0.30, p95 ≤ 250 ms | Tripwire pinned at the lexical baseline. Passing means "not worse", not "good" |
-| Semantic release | When captured hits are supplied (`--hits`) | recall ≥ 0.70, precision ≥ 0.50, absent FP ≤ 0.25, p95 ≤ 1,500 ms | The bar for shipping semantic retrieval default-on |
-| Holdout | Release candidates only (`--holdout --confirm`) | Same as the candidate's gate | Measured once per candidate; every run is appended to `eval/holdout-runs.log` |
-
-Rules: bounds are written before the thing is measured, and changing one needs a dated entry
-in the [decision log](decisions.md). The semantic bounds were recorded after the feature was
-built but before any captured result, and have not changed. No holdout run has been recorded,
-because no candidate has passed development. The log shows what this harness ran; it cannot
-prove nobody looked at public holdout labels some other way.
-
-The gates are wired into CI with the rest of `npm run verify`: types, lint, the automated test
-suite, production build and smoke test. Test coverage percentage, bundle size and load are
-deliberately not gated: no budget has been agreed for them, and a gate would imply a claim the
-product does not make.
-
-## Results (development split)
+### Results (development split)
 
 | Retriever | Recall@5 | Precision | MRR | Absent FP | p95 |
 | --- | --- | --- | --- | --- | --- |
@@ -73,7 +173,7 @@ resamples) gives:
 - **Semantic minus lexical recall: −0.20 to +0.40.** The interval includes zero. On this data,
   "semantic beats lexical" is not established.
 
-### Per case (q8)
+#### Per case (q8)
 
 | Case | Question | Result |
 | --- | --- | --- |
@@ -90,20 +190,20 @@ D1 was the case the feature existed for, and the ranking was wrong rather than t
 One plausible reading is that the shared word "customers" dominated. That is a known weakness
 of general-purpose sentence embeddings used for question-to-passage search.
 
-### Threshold sweep
+#### Threshold sweep
 
 None of 66 floors from −0.05 to 0.60 clears the quality bounds
 ([report](../eval/reports/threshold-sweep.md)). Relevant and irrelevant scores overlap, so no
 global cutoff fixes the ranking.
 
-### Precision experiment
+#### Precision experiment
 
 Changing only q8 → fp32 (same model revision, preprocessing, labels and ranking) did not help:
 recall 0.200, precision 0.300, one absent-topic false positive. Model load took 7.8 s for q8
 and 34.5 s for fp32 in single uncontrolled runs. The pre-recorded stopping rule (cut the
 feature if fp32 recall stays below 0.50) was applied.
 
-## What the experiment did not test
+### What the experiment did not test
 
 In hindsight, the follow-up experiment was the lowest-value one available. Quantization
 precision rarely changes ranking order, and it didn't here. The alternatives most likely to
@@ -121,17 +221,40 @@ move the result were never tried:
 
 The conclusion is therefore narrow: this configuration fails this bar on this data. Reopening
 it follows [DEC-08](decisions.md#dec-08): a larger labelled set first, then a bar agreed
-before measurement, then candidates.
+before measurement, then candidates. [The 2026-12 study](#the-2026-12-study-real-reviews)
+did exactly that and tested all four.
 
-## What would make the numbers trustworthy
+### What would make the numbers trustworthy
 
-- A second, independent annotator; resolve disagreements (the "locked out" label for
-  VAL-016 is debatable) and report agreement.
-- A larger, realistic corpus and question set, so one question no longer moves recall by 0.20.
-  With two absent-topic questions, a single error is a 50% false-positive rate.
-- Confidence intervals in the generated reports, not only in this document.
-- A browser-capable CI job that loads the model runtime. No existing test executes it, which
-  is how the [load defect](postmortems.md#pm-2) survived.
+What this list asked for in 2026-09, and where it stands:
+
+- **A second, independent labeller, with agreement reported.** In progress: the author's
+  blind audit of 100 reviews.
+- **A larger, realistic corpus and question set.** Done: 1,560 real reviews, 73 questions.
+- **Confidence intervals in the generated reports.** Done: every metric in the
+  [report](../eval/app-reviews/REPORT.md) has a bootstrap interval.
+- **A browser-capable CI job that loads the model runtime.** Not done.
+  `scripts/eval-dense.mjs` now loads it in headless Chrome, but nothing runs it in CI, which is
+  how the [load defect](postmortems.md#pm-2) survived ([ISS-09](risks.md#issues)).
+
+## Gates
+
+| Gate | Runs | Bounds | Purpose |
+| --- | --- | --- | --- |
+| Regression | Every CI run (`npm run eval`) | recall ≥ 0.19, precision ≥ 0.17, absent FP ≤ 0.30, p95 ≤ 250 ms | Tripwire pinned at the lexical baseline on the 24-review fixture. Passing means "not worse", not "good" |
+| Semantic release | When captured hits are supplied (`--hits`) | recall ≥ 0.70, precision ≥ 0.50, absent FP ≤ 0.25, p95 ≤ 1,500 ms | The bar for shipping semantic retrieval default-on |
+| Holdout | Release candidates only (`--holdout --confirm`) | Same as the candidate's gate | Measured once per candidate; every run is appended to `eval/holdout-runs.log` |
+
+Rules: bounds are written before the thing is measured, and changing one needs a dated entry
+in the [decision log](decisions.md). The semantic bounds were recorded after the feature was
+built but before any captured result, and have not changed. No holdout run has been recorded,
+because no candidate has passed development. The log shows what this harness ran; it cannot
+prove nobody looked at public holdout labels some other way.
+
+The gates are wired into CI with the rest of `npm run verify`: types, lint, the automated test
+suite, production build and smoke test. Test coverage percentage, bundle size and load are
+deliberately not gated: no budget has been agreed for them, and a gate would imply a claim the
+product does not make.
 
 ## Also verified, separately
 
@@ -139,10 +262,25 @@ before measurement, then candidates.
   calculations, scope, abstention, ingestion. Synthetic, written from the requirements.
 - **OpenAI path:** quote verification, budget enforcement and token accounting are tested
   against a simulated provider. Generated-answer faithfulness has **not** been measured against
-  a live model. That is why AI answers are labelled
+  a live model ([above](#the-ai-answer-path)). That is why AI answers are labelled
   [`interpreted`](decisions.md#dec-11), not `supported`.
 
 ## Reproduce
+
+The 2026-12 study. Downloads are pinned and hash-checked; nothing needs a key.
+
+```bash
+node scripts/eval-fetch.mjs       # dataset, models and runtime into .cache/ (about 140 MB)
+node scripts/eval-corpus.mjs      # builds the corpus; checks its fingerprint
+node scripts/eval-lexical.mjs     # shipped retriever, BM25, basic answer path
+node scripts/eval-dense.mjs       # embedding, hybrid and reranker runs in headless Chrome (about 40 min)
+node scripts/eval-score.mjs       # scores the committed runs into results.json and REPORT.md
+node scripts/eval-agreement.mjs   # label agreement, once labels-author.tsv exists
+```
+
+`eval-score.mjs` needs only the committed runs, so anyone can re-score without a browser.
+
+The 2026-09 experiment:
 
 ```bash
 npm run eval                                    # lexical regression gate (CI)
