@@ -1,0 +1,40 @@
+{
+  "version": "codebook-v1",
+  "frozen": "2026-12-18, before any question was written or any retriever was run on this corpus",
+  "derivedFrom": "A seeded random sample of 150 of the 1,560 reviews (Python random.seed(20261218); random.sample(corpus, 150)).",
+  "unit": "One review: its title and body as one text.",
+  "rules": [
+    "Tag every topic the review says something specific about. A review may have any number of tags, including none.",
+    "Each tag carries a polarity. '-' marks a problem, complaint, missing feature or request. '+' marks praise or a report that it works well. If a review is both positive and negative about one topic, use '-'.",
+    "Generic praise or complaint with no topic ('Great app', 'Best email client', 'Useless') gets no tags.",
+    "Judge what the reviewer says, not what the app actually does. Don't infer topics the review doesn't mention.",
+    "Off-topic or unintelligible reviews get no tags."
+  ],
+  "tags": {
+    "setup": "Adding or configuring an account: server settings, IMAP/POP3/SMTP configuration, auto-configuration, getting an account working for the first time.",
+    "provider": "Support for a named mail provider or server type: Exchange, Hotmail/Outlook.com, Gmail, Yahoo, a work or university server. Use alongside 'setup' or 'auth' when the provider is named.",
+    "auth": "Signing in: rejected passwords, two-step verification, app passwords, OAuth, login prompts, logging out or switching accounts.",
+    "security": "Connection security: SSL/TLS or certificate errors, 'less secure app' warnings from providers.",
+    "encryption": "End-to-end encryption or signing: PGP, OpenKeychain, APG, S/MIME.",
+    "sync": "Receiving mail: push/IMAP IDLE, polling, 'sync disabled', mail not arriving, delayed or not fetched, sync settings.",
+    "notifications": "Notification behaviour: missing or late notifications, notification actions (mark read, delete), notification sounds, LEDs, badges, uncleared notifications.",
+    "crash": "Crashes, force closes, 'keeps stopping', freezes or hangs.",
+    "battery": "Battery drain, wakelocks, power, mobile data or storage use.",
+    "speed": "Speed and performance: fast or slow loading, opening messages, lag, responsiveness.",
+    "design": "Visual design: modern or dated look, Material Design, themes including dark theme, fonts, icons, the logo.",
+    "usability": "Ease of use and controls: learning curve, menus, navigation, gestures such as swipe, button placement, the scrollbar, accidental taps.",
+    "customization": "Settings and configurability: number of options, customising behaviour or display.",
+    "accounts": "Multiple accounts and the unified inbox.",
+    "folders": "Folders and organisation: folder lists, subfolders, Gmail labels, filters or rules, moving messages.",
+    "messages": "Reading and managing messages: marking read or all read, starring, deleting, archiving, spam marking, viewing headers, message display, messages disappearing or reappearing.",
+    "compose": "Writing and sending: composing, replying, formatting, signatures, addresses, sending failures, the outbox.",
+    "attachments": "Attachments and images: opening, saving, sending, previewing, inline images.",
+    "search": "Searching mail.",
+    "update": "A specific update or version changed something: a regression, a removed feature, or an improvement attributed to an update.",
+    "open-free": "Being free, open source, ad-free, or respectful of privacy and permissions.",
+    "reliability": "Explicit statements about overall reliability or bugginess: 'rock solid', 'works flawlessly', 'full of bugs', 'unreliable'.",
+    "platform": "A specific device, Android version or tablet behaving differently.",
+    "development": "The developers and the project: responsiveness, pace of development, support channels, concern that it's abandoned.",
+    "comparison": "Comparison with a named competing app (Gmail app, Outlook, AquaMail, Thunderbird and so on). '+' when K-9 is favoured, '-' when the competitor is."
+  }
+}

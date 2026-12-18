@@ -1,0 +1,600 @@
+{
+  "version": "questions-v1",
+  "written": "2026-12-18, after the codebook was frozen and before any review was labelled or any retriever was run",
+  "relevance": "Answerable: a review is relevant if it carries any of the question's tags with a matching polarity ('any' matches both). Absent: no review should be relevant; if labelling finds one, the question becomes answerable with those reviews as its relevant set, as the pre-registration says.",
+  "split": "Stratified by kind; 30% dev (threshold tuning and choosing between systems), 70% test (reported). random.Random(20261218).sample per kind.",
+  "questions": [
+    {
+      "id": "q01",
+      "question": "Why can't people get their email accounts set up?",
+      "kind": "answerable",
+      "tags": ["setup"],
+      "polarity": "neg",
+      "split": "dev"
+    },
+    {
+      "id": "q02",
+      "question": "What goes wrong when users configure their server settings?",
+      "kind": "answerable",
+      "tags": ["setup"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q03",
+      "question": "Which email providers don't work with the app?",
+      "kind": "answerable",
+      "tags": ["provider"],
+      "polarity": "neg",
+      "split": "dev"
+    },
+    {
+      "id": "q04",
+      "question": "What do users say about compatibility with their mail provider?",
+      "kind": "answerable",
+      "tags": ["provider"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q05",
+      "question": "Which mail services do people say it works well with?",
+      "kind": "answerable",
+      "tags": ["provider"],
+      "polarity": "pos",
+      "split": "test"
+    },
+    {
+      "id": "q06",
+      "question": "Are people having trouble logging in?",
+      "kind": "answerable",
+      "tags": ["auth"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q07",
+      "question": "What sign-in problems do users report?",
+      "kind": "answerable",
+      "tags": ["auth"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q08",
+      "question": "Are there complaints about SSL or certificate errors?",
+      "kind": "answerable",
+      "tags": ["security"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q09",
+      "question": "Do users run into connection security warnings?",
+      "kind": "answerable",
+      "tags": ["security"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q10",
+      "question": "What do users think of the PGP encryption support?",
+      "kind": "answerable",
+      "tags": ["encryption"],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "q11",
+      "question": "Do people want better support for encrypting their email?",
+      "kind": "answerable",
+      "tags": ["encryption"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q12",
+      "question": "Why aren't new emails arriving?",
+      "kind": "answerable",
+      "tags": ["sync"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q13",
+      "question": "How well does push email work?",
+      "kind": "answerable",
+      "tags": ["sync"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q14",
+      "question": "What problems do users have with syncing their inbox?",
+      "kind": "answerable",
+      "tags": ["sync"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q15",
+      "question": "What do users love about syncing and push?",
+      "kind": "answerable",
+      "tags": ["sync"],
+      "polarity": "pos",
+      "split": "test"
+    },
+    {
+      "id": "q16",
+      "question": "What do people say about receiving mail in real time?",
+      "kind": "answerable",
+      "tags": ["sync"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q17",
+      "question": "Are people missing notifications for new mail?",
+      "kind": "answerable",
+      "tags": ["notifications"],
+      "polarity": "neg",
+      "split": "dev"
+    },
+    {
+      "id": "q18",
+      "question": "What do users say about notifications?",
+      "kind": "answerable",
+      "tags": ["notifications"],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "q19",
+      "question": "Does the app crash?",
+      "kind": "answerable",
+      "tags": ["crash"],
+      "polarity": "neg",
+      "split": "dev"
+    },
+    {
+      "id": "q20",
+      "question": "How often does it force close or freeze?",
+      "kind": "answerable",
+      "tags": ["crash"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q21",
+      "question": "Does the app drain the battery?",
+      "kind": "answerable",
+      "tags": ["battery"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q22",
+      "question": "Is it heavy on phone resources like power or data?",
+      "kind": "answerable",
+      "tags": ["battery"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q23",
+      "question": "Is the app fast?",
+      "kind": "answerable",
+      "tags": ["speed"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q24",
+      "question": "Do people find it slow or laggy?",
+      "kind": "answerable",
+      "tags": ["speed"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q25",
+      "question": "Does the interface look outdated?",
+      "kind": "answerable",
+      "tags": ["design"],
+      "polarity": "neg",
+      "split": "dev"
+    },
+    {
+      "id": "q26",
+      "question": "What do users say about the visual design and themes?",
+      "kind": "answerable",
+      "tags": ["design"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q27",
+      "question": "What do people like about how the app looks?",
+      "kind": "answerable",
+      "tags": ["design"],
+      "polarity": "pos",
+      "split": "dev"
+    },
+    {
+      "id": "q28",
+      "question": "Is the app easy to use?",
+      "kind": "answerable",
+      "tags": ["usability"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q29",
+      "question": "What makes the app confusing or awkward to use?",
+      "kind": "answerable",
+      "tags": ["usability"],
+      "polarity": "neg",
+      "split": "dev"
+    },
+    {
+      "id": "q30",
+      "question": "Is the app hard to learn?",
+      "kind": "answerable",
+      "tags": ["usability"],
+      "polarity": "neg",
+      "split": "dev"
+    },
+    {
+      "id": "q31",
+      "question": "What do users think about the menus and gestures?",
+      "kind": "answerable",
+      "tags": ["usability"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q32",
+      "question": "How customizable is the app?",
+      "kind": "answerable",
+      "tags": ["customization"],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "q33",
+      "question": "Which settings do people appreciate being able to change?",
+      "kind": "answerable",
+      "tags": ["customization"],
+      "polarity": "pos",
+      "split": "test"
+    },
+    {
+      "id": "q34",
+      "question": "How does it handle several email accounts at once?",
+      "kind": "answerable",
+      "tags": ["accounts"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q35",
+      "question": "Do people use it to manage multiple mailboxes?",
+      "kind": "answerable",
+      "tags": ["accounts"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q36",
+      "question": "What issues do people have with folders?",
+      "kind": "answerable",
+      "tags": ["folders"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q37",
+      "question": "Can users organize their mail the way they want?",
+      "kind": "answerable",
+      "tags": ["folders"],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "q38",
+      "question": "What do users say about marking, deleting or starring messages?",
+      "kind": "answerable",
+      "tags": ["messages"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q39",
+      "question": "What problems do people have managing messages in their inbox?",
+      "kind": "answerable",
+      "tags": ["messages"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q40",
+      "question": "What issues do people hit when writing or sending email?",
+      "kind": "answerable",
+      "tags": ["compose"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q41",
+      "question": "What do users say about composing and replying to emails?",
+      "kind": "answerable",
+      "tags": ["compose"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q42",
+      "question": "Can people open and send attachments?",
+      "kind": "answerable",
+      "tags": ["attachments"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q43",
+      "question": "What attachment problems are reported?",
+      "kind": "answerable",
+      "tags": ["attachments"],
+      "polarity": "neg",
+      "split": "dev"
+    },
+    {
+      "id": "q44",
+      "question": "How good is search?",
+      "kind": "answerable",
+      "tags": ["search"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q45",
+      "question": "Can users find old emails?",
+      "kind": "answerable",
+      "tags": ["search"],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "q46",
+      "question": "What broke in recent updates?",
+      "kind": "answerable",
+      "tags": ["update"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q47",
+      "question": "How did users react to the latest version?",
+      "kind": "answerable",
+      "tags": ["update"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q48",
+      "question": "What do long-time users say changed for the worse?",
+      "kind": "answerable",
+      "tags": ["update"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q49",
+      "question": "What do users say about the app being free, ad-free and open source?",
+      "kind": "answerable",
+      "tags": ["open-free"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q50",
+      "question": "Is the app reliable day to day?",
+      "kind": "answerable",
+      "tags": ["reliability"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q51",
+      "question": "Do users describe it as buggy?",
+      "kind": "answerable",
+      "tags": ["reliability"],
+      "polarity": "neg",
+      "split": "dev"
+    },
+    {
+      "id": "q52",
+      "question": "Are there problems on particular phones or Android versions?",
+      "kind": "answerable",
+      "tags": ["platform"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q53",
+      "question": "Is the app still actively maintained?",
+      "kind": "answerable",
+      "tags": ["development"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q54",
+      "question": "What do users say about the developers' responsiveness?",
+      "kind": "answerable",
+      "tags": ["development"],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "q55",
+      "question": "Which competing email apps do users compare it with?",
+      "kind": "answerable",
+      "tags": ["comparison"],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "q56",
+      "question": "Where do users say other apps do better?",
+      "kind": "answerable",
+      "tags": ["comparison"],
+      "polarity": "neg",
+      "split": "dev"
+    },
+    {
+      "id": "q57",
+      "question": "What stops people from getting their account connected?",
+      "kind": "answerable",
+      "tags": ["setup", "auth", "provider", "security"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q58",
+      "question": "What's annoying about reading and organizing mail day to day?",
+      "kind": "answerable",
+      "tags": ["messages", "folders"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q59",
+      "question": "What performance problems do users report?",
+      "kind": "answerable",
+      "tags": ["speed", "battery"],
+      "polarity": "neg",
+      "split": "test"
+    },
+    {
+      "id": "q60",
+      "question": "Do users trust the app with the security of their email?",
+      "kind": "answerable",
+      "tags": ["security", "encryption"],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "a01",
+      "question": "What do users say about the subscription price?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "a02",
+      "question": "Are there complaints about video calls dropping?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "a03",
+      "question": "What do users think of the AI-written reply suggestions?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "a04",
+      "question": "How well does the Dropbox and cloud storage integration work?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "a05",
+      "question": "Do people use the snooze and scheduled send features?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "a06",
+      "question": "How do users rate the built-in calendar?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "a07",
+      "question": "What do people say about the smartwatch app?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "a08",
+      "question": "Do users like the read receipts?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "a09",
+      "question": "Are deliveries arriving late?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "a10",
+      "question": "How is the checkout experience?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "a11",
+      "question": "Do users like the cryptocurrency wallet?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "a12",
+      "question": "What do customers say about the loyalty rewards program?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "test"
+    },
+    {
+      "id": "a13",
+      "question": "What do players think of the multiplayer mode?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "dev"
+    },
+    {
+      "id": "a14",
+      "question": "Are there complaints about ride cancellations?",
+      "kind": "absent",
+      "tags": [],
+      "polarity": "any",
+      "split": "test"
+    }
+  ]
+}

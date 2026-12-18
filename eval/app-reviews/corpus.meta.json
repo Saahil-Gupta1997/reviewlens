@@ -1,0 +1,18 @@
+{
+  "product": "K-9 Mail",
+  "package_name": "com.fsck.k9",
+  "reviews": 1560,
+  "sha256": "756049511dc10acdd17f7ee8440066f119e8afba77d52ec6a42d36b153ef869d",
+  "stars": {
+    "1": 277,
+    "2": 205,
+    "3": 223,
+    "4": 282,
+    "5": 573
+  },
+  "empty": 0,
+  "medianLength": 127,
+  "distinctTexts": 1536,
+  "firstId": "r277958",
+  "lastId": "r279517"
+}
