@@ -55,6 +55,8 @@ export type Stats = {
   positive: number;
   unrated: number;
   coverage: number;
+  /** Reviews rated 1–2 stars in which the theme rules found at least one complaint. */
+  lowRatedExplained: number;
   themes: ThemeStat[];
   distribution: number[];
 };

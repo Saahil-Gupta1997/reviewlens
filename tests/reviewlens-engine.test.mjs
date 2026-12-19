@@ -568,3 +568,50 @@ test("a comparison word alone does not force the comparison route", () => {
   assert.equal(answerQuestion(rows, "Compare the regions").status, "clarify");
   assert.ok(answerQuestion(rows, "Compare EU vs NA").comparison);
 });
+test("theme counts and rankings are 'limited' when the rules miss most low-rated reviews (ISS-12)", () => {
+  // Themes are set by hand, so this tests the label and not the vocabulary.
+  const login = {
+    key: "login",
+    label: "Login",
+    sentiment: "negative",
+    evidence: "x",
+  };
+  const dataset = (explained, rating = 1) =>
+    Array.from({ length: 20 }, (_, i) => ({
+      ...rows[0],
+      id: String(i),
+      text: "Login fails.",
+      rating,
+      aspects: i < explained ? [login] : [],
+    }));
+  const themed = [
+    "What are the most common complaints?",
+    "How many reviews mention login?",
+    "How many reviews complain about login?",
+    "What is the average rating of reviews mentioning login?",
+  ];
+  for (const question of themed) {
+    const low = answerQuestion(dataset(5), question);
+    assert.equal(low.status, "limited", question);
+    assert.match(low.notes[0], /only 25% of the 20 reviews rated 1–2 stars/);
+    assert.equal(
+      answerQuestion(dataset(16), question).status,
+      "supported",
+      question,
+    );
+    // Without enough low ratings to judge by, overall coverage decides.
+    const unrated = answerQuestion(dataset(5, null), themed[0]);
+    assert.equal(unrated.status, "limited");
+    assert.match(unrated.notes[0], /recognise a topic in only 25%/);
+  }
+  // Rating arithmetic doesn't depend on the theme rules, so it keeps the top label.
+  for (const question of [
+    "What percentage are one-star?",
+    "What is the average rating?",
+  ])
+    assert.equal(
+      answerQuestion(dataset(0), question).status,
+      "supported",
+      question,
+    );
+});

@@ -314,6 +314,10 @@ export function stats(reviews: Review[]): Stats {
     coverage: reviews.length
       ? reviews.filter((r) => r.aspects.length).length / reviews.length
       : 0,
+    lowRatedExplained: rated.filter(
+      (r) =>
+        r.rating! <= 2 && r.aspects.some((a) => a.sentiment === "negative"),
+    ).length,
     distribution: [1, 2, 3, 4, 5].map(
       (n) => rated.filter((r) => Math.round(r.rating!) === n).length,
     ),
@@ -335,6 +339,28 @@ const stop = new Set(
     " ",
   ),
 );
+// Theme counts are only as good as the theme rules, and how well the rules fit varies by
+// dataset: on real email-app reviews they caught 22% of labelled complaints (ISS-12). Labels
+// aren't available at run time, but a close stand-in is: nearly every 1-2 star review contains
+// a complaint (98% by the labels), so the share of them in which the rules found one shows how
+// much the rules miss (23% on the same reviews). Below the bar, theme counts and rankings are
+// "limited", never "supported".
+export const THEME_FIT_BAR = 0.7;
+const MIN_LOW_RATED = 10;
+export function themeFit(st: Stats): { ok: boolean; note: string } {
+  const byRating = st.negative >= MIN_LOW_RATED,
+    share = byRating ? st.lowRatedExplained / st.negative : st.coverage,
+    ok = share >= THEME_FIT_BAR,
+    pct = Math.round(share * 100);
+  return {
+    ok,
+    note: ok
+      ? ""
+      : byRating
+        ? `The theme rules found a complaint in only ${pct}% of the ${st.negative} reviews rated 1–2 stars here. Theme counts are probably too low, and the biggest complaint may be missing.`
+        : `The theme rules recognise a topic in only ${pct}% of these reviews. Theme counts are probably too low, and the biggest complaint may be missing.`,
+  };
+}
 export function queryTokens(q: string) {
   return (q.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter(
     (x) => x.length > 2 && !stop.has(x),
@@ -590,6 +616,7 @@ export function answerQuestion(
     return a;
   }
   const st = stats(rows),
+    fit = themeFit(st),
     themes = TAXONOMY.filter((t) => t.terms.some((term) => hasTerm(q, term)));
   a.notes = [
     "Counts refer to distinct reviews, not unique people. Theme and sentiment labels use English-language rules; inspect evidence for nuance.",
@@ -651,6 +678,8 @@ export function answerQuestion(
     a.notes.push(
       "Review differences are observational. They do not prove that a release caused a change.",
     );
+    // The headline is a rating difference, which doesn't depend on the theme rules.
+    if (!fit.ok && a.findings.length) a.notes.unshift(fit.note);
     a.status = "supported";
     return a;
   }
@@ -782,6 +811,10 @@ export function answerQuestion(
           ? "There are no ratings in this scope."
           : `Average rating is ${ss.average} across ${ss.rated} rated reviews${targetRating ? ` matching ${targetRating}-star` : themes.length ? " mentioning " + themes.map((t) => t.label.toLowerCase()).join(" or ") : ""} (${selected.length - ss.rated} unrated excluded).`;
       a.status = "supported";
+      if (themes.length && !fit.ok) {
+        a.status = "limited";
+        a.notes.unshift(fit.note);
+      }
       return a;
     }
     const themeMatches = (r: Review) =>
@@ -804,7 +837,8 @@ export function answerQuestion(
       );
     let denominatorRows = rows,
       subset = rows;
-    let label = "reviews";
+    let label = "reviews",
+      countsThemes = themes.length > 0;
     if (
       themes.length &&
       pct &&
@@ -859,12 +893,14 @@ export function answerQuestion(
         subset = subset.filter((r) =>
           r.aspects.some((x) => x.sentiment === "negative"),
         );
+        countsThemes = true;
         label = "reviews with a negative feature mention";
       }
     } else if (positive) {
       subset = subset.filter((r) =>
         r.aspects.some((x) => x.sentiment === "positive"),
       );
+      countsThemes = true;
       label = "reviews with a positive feature mention";
     } else if (!targetRating && pct)
       return clarify(
@@ -894,6 +930,10 @@ export function answerQuestion(
     a.summary = `${subset.length} of ${denominator} reviews${pct ? ` (${value.toFixed(1)}%)` : ""} ${label === "reviews" ? "are in the selected scope." : `are ${label}.`}`;
     a.citations = themes.length ? subset.slice(0, 6) : [];
     a.status = "supported";
+    if (countsThemes && !fit.ok) {
+      a.status = "limited";
+      a.notes.unshift(fit.note);
+    }
     return a;
   }
   const generalWords = new Set(
@@ -957,6 +997,10 @@ export function answerQuestion(
       "One review can discuss several themes, so theme percentages can total more than 100%.",
     );
     a.status = "supported";
+    if (!fit.ok) {
+      a.status = "limited";
+      a.notes.unshift(fit.note);
+    }
     return a;
   }
   const found = searchEvidence(rows, question, 8);
