@@ -46,7 +46,7 @@ export const STATIC_DEMO_NOTICE = {
   openai:
     "OpenAI mode needs your own API key and runs in the full app (npm run demo). This static demo runs Basic analysis only.",
   device:
-    "On-device semantic search failed its release evaluation and is not part of the static demo.",
+    "On-device semantic search was tested and cut because indexing took too long. It is not part of this demo.",
   settings:
     "API keys are never stored in the static demo. Run the full app locally to use OpenAI mode.",
 };
