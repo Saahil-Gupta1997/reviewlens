@@ -40,6 +40,6 @@ function DemoBanner() {
 createRoot(document.getElementById("root")!).render(
   <>
     <DemoBanner />
-    <Workspace />
+    <Workspace staticDemo />
   </>,
 );

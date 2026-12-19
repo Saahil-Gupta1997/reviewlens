@@ -261,7 +261,13 @@ function ExportBrief({ dataset, rows }: { dataset: Dataset; rows: Review[] }) {
   );
 }
 
-export default function Workspace() {
+// `staticDemo` is set by the public demo (static/main.tsx), which has no server, sign-in or stored
+// keys. Anything the interface says about those must hold for the version it is running in.
+export default function Workspace({
+  staticDemo = false,
+}: {
+  staticDemo?: boolean;
+}) {
   const [datasets, setDatasets] = useState<Dataset[]>([]),
     [selected, setSelected] = useState(""),
     [dataset, setDataset] = useState<Dataset | null>(null),
@@ -561,7 +567,7 @@ export default function Workspace() {
         <div className="mast-actions">
           <span className="private-label">
             <ShieldCheck size={15} />
-            Private workspace
+            {staticDemo ? "Saved in this browser" : "Private workspace"}
           </span>
           <button
             className="icon-btn"
@@ -638,7 +644,8 @@ export default function Workspace() {
                 </button>
               </div>
               <p className="small muted">
-                20 sample reviews · No API key needed · Saved privately
+                20 sample reviews · No API key needed ·{" "}
+                {staticDemo ? "Saved in this browser" : "Saved privately"}
               </p>
             </div>
             <div className="sample-card">
@@ -1275,7 +1282,9 @@ export default function Workspace() {
                     <p>
                       Saved to this dataset.
                       <br />
-                      Only you can access your workspace.
+                      {staticDemo
+                        ? "Kept in this browser. Nothing is uploaded."
+                        : "Only you can access your workspace."}
                     </p>
                   </div>
                 </aside>
@@ -1711,10 +1720,15 @@ export default function Workspace() {
           <TabsContent value="settings">
             <section className="panel">
               <h2>On-device experiment retired</h2>
-              <p className="muted">The tested on-device search did not meet its quality targets.
-                Basic analysis remains available without a key.</p>
+              <p className="muted">
+                On-device search was tested on 1,560 real reviews and cut. It
+                found better matches than the keyword search in use then, but
+                indexing 2,000 reviews took longer than the 60-second limit set
+                for it. Basic analysis works without a key.
+              </p>
             </section>
             <SettingsPanel
+              staticDemo={staticDemo}
               configuration={configuration}
               usage={usage}
               onSaved={() => {void api().then((data)=>{setDatasets(data.datasets);setConfiguration(data.settings);setUsage(data.usage);setEvaluation(data.evaluation);}).catch((e)=>toast.error((e as Error).message));}}
@@ -1786,6 +1800,7 @@ export default function Workspace() {
         </footer>
       </main>
       <ImportDialog
+        staticDemo={staticDemo}
         open={upload}
         onOpenChange={setUpload}
         onImported={(id) => {
@@ -1922,10 +1937,12 @@ function Empty({ title, text }: { title: string; text: string }) {
   );
 }
 function ImportDialog({
+  staticDemo,
   open,
   onOpenChange,
   onImported,
 }: {
+  staticDemo: boolean;
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onImported: (id: string) => void;
@@ -2077,9 +2094,9 @@ function ImportDialog({
               Download a sample CSV
             </button>
             <p className="footnote">
-              Uploaded text is saved privately. On-device indexing runs in your
-              browser. Text is sent to OpenAI only when you explicitly choose
-              OpenAI indexing or OpenAI RAG.
+              {staticDemo
+                ? "Your file is read and saved in this browser. Nothing is uploaded."
+                : "Uploaded text is saved privately. Text is sent to OpenAI only when you explicitly choose OpenAI indexing or OpenAI RAG."}
             </p>
           </>
         ) : (
@@ -2159,11 +2176,63 @@ function ImportDialog({
     </Dialog>
   );
 }
-function SettingsPanel({
+function DemoSettings() {
+  return (
+    <div className="settings-grid">
+      <section className="panel">
+        <p className="eyebrow">OPTIONAL AI CONNECTION</p>
+        <h2>Not part of this demo</h2>
+        <p className="muted">
+          This demo runs Basic analysis only: rankings, calculations and
+          keyword-based answers, all computed in your browser. It doesn’t accept
+          API keys. OpenAI mode runs in the full app with your own key, and the
+          quality of its answers hasn’t been evaluated.
+        </p>
+      </section>
+      <section className="panel">
+        <ShieldCheck size={26} className="blue-icon" />
+        <h2 className="mt-4">Your data stays in this browser.</h2>
+        <div className="policy-item">
+          <h3>Nothing is uploaded</h3>
+          <p>
+            There is no account and no server behind this demo. Datasets and
+            answers are saved in this browser’s storage, so anyone who uses this
+            browser profile can see them.
+          </p>
+        </div>
+        <div className="policy-item">
+          <h3>Retention & deletion</h3>
+          <p>
+            Data stays until you delete its dataset or clear this site’s data.
+            Deleting a dataset also removes its answer history and feedback.
+          </p>
+        </div>
+        <div className="policy-item">
+          <h3>Know the limits</h3>
+          <p>
+            English-language theme rules can miss sarcasm, unfamiliar topics,
+            and nuanced sentiment. Ratings and feature sentiment are different
+            measures.
+          </p>
+        </div>
+        <div className="policy-item">
+          <h3>Bounded workspace</h3>
+          <p>
+            20 datasets, 2,000 reviews per dataset, 6,000 characters per review,
+            and a 2 MB upload limit. Your browser may allow less storage.
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+}
+export function SettingsPanel({
+  staticDemo = false,
   configuration,
   usage,
   onSaved,
 }: {
+  staticDemo?: boolean;
   configuration: { configured: boolean; keyInvalid?: boolean; model: string };
   usage: any;
   onSaved: () => void;
@@ -2185,6 +2254,7 @@ function SettingsPanel({
       setSaving(false);
     }
   }
+  if (staticDemo) return <DemoSettings />;
   return (
     <div className="settings-grid">
       <section className="panel">
@@ -2297,9 +2367,8 @@ function SettingsPanel({
           <h3>Explicit external processing</h3>
           <p>
             OpenAI indexing sends review text to OpenAI; OpenAI RAG sends your
-            question and selected reviews. On-device mode downloads public model
-            files but computes embeddings locally. Avoid uploading sensitive
-            personal information unless you have permission to process it.
+            question and selected reviews. Avoid uploading sensitive personal
+            information unless you have permission to process it.
           </p>
         </div>
         <div className="policy-item">
