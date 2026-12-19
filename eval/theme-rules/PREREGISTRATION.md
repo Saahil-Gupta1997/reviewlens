@@ -41,7 +41,8 @@ same way from the second freeze commit. If both fail, the complaint ranking is r
   which may be read to build vocabulary. They can't be drawn for the test.
 - **Rehearsal:** three more development apps, drawn at random from apps too small for the test. Their
   reviews are labelled before the rules are run on them, which gives an estimate on apps the rules
-  weren't written from. After that they are ordinary development data.
+  weren't written from. After that they are ordinary development data. A second
+  rehearsal, on three more such apps, follows the fixes the first one prompts.
 - **Test:** drawn at random by [draw.mjs](draw.mjs), seeded by the freeze commit's hash, from apps in
   the same dataset with at least 1,000 reviews of five words or more and at least 300 one- or two-star reviews.
   System services, root tools, lock screens, widgets, wallpapers, emulators and games are excluded,

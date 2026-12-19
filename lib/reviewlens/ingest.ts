@@ -255,7 +255,7 @@ export function normalizeImport(
       version: get("version"),
       region: get("region"),
       source: get("source"),
-      aspects: classifyAspects(text),
+      aspects: classifyAspects(text, rating),
     });
   });
   return { reviews, issues, duplicates };

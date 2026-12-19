@@ -98,7 +98,7 @@ export function demoReviews(): Review[] {
     product,
     date: `2026-${i < 8 ? "07" : "08"}-${String((i % 28) + 1).padStart(2, "0")}`,
     source: product === "Admin Portal" ? "Survey" : "App Store",
-    aspects: classifyAspects(text),
+    aspects: classifyAspects(text, rating),
   }));
 }
 export function demoCsv() {

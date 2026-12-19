@@ -15,12 +15,13 @@ const draw = JSON.parse(await readFile("eval/theme-rules/draw.json", "utf8"));
 const plan = {
   dev: { apps: draw.development, each: 60 },
   rehearsal: { apps: draw.rehearsal ?? [], each: 60 },
+  rehearsal2: { apps: draw.rehearsal2 ?? [], each: 60 },
   first: { apps: [draw.tests.first?.app], each: 600 },
   second: { apps: [draw.tests.second?.app], each: 600 },
 }[set];
 if (!plan?.apps.length || !plan.apps.every(Boolean))
   throw new Error(
-    "Usage: sample.mjs dev|rehearsal|first|second (after draw.mjs)",
+    "Usage: sample.mjs dev|rehearsal|rehearsal2|first|second (after draw.mjs)",
   );
 
 const { dataset } = JSON.parse(

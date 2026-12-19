@@ -1,7 +1,7 @@
 // Draws the test app for the theme-rule study by the rule in PREREGISTRATION.md.
 // Prints and stores names and counts only. No review text is read into view.
 //   node eval/theme-rules/draw.mjs first|second <freeze commit>
-//   node eval/theme-rules/draw.mjs rehearsal     three more development apps, too small for the test
+//   node eval/theme-rules/draw.mjs rehearsal|rehearsal2   three more development apps, too small for the test
 // The seed is the first 8 hex digits of the freeze commit, so nobody can know the app while the
 // rules are being written, and anyone can repeat the draw.
 import { execFileSync } from "node:child_process";
@@ -10,11 +10,9 @@ import { asyncBufferFromFile, parquetReadObjects } from "hyparquet";
 import { rng } from "../../scripts/eval-lib/study.mjs";
 
 const [attempt, commit] = process.argv.slice(2);
-if (
-  attempt !== "rehearsal" &&
-  (!["first", "second"].includes(attempt) || !commit)
-)
-  throw new Error("Usage: draw.mjs rehearsal | first|second <freeze commit>");
+const isRehearsal = ["rehearsal", "rehearsal2"].includes(attempt);
+if (!isRehearsal && (!["first", "second"].includes(attempt) || !commit))
+  throw new Error("Usage: draw.mjs rehearsal|rehearsal2 | first|second <freeze commit>");
 const draw = JSON.parse(await readFile("eval/theme-rules/draw.json", "utf8"));
 // Not apps a person opens to do a task: system services, root tools, lock screens, widgets,
 // wallpapers, emulators and games. K-9 Mail is the development app.
@@ -54,6 +52,8 @@ for (const r of rows) {
 const used = [
   ...draw.development,
   ...draw.withdrawn,
+  ...(draw.rehearsal ?? []),
+  ...(draw.rehearsal2 ?? []),
   ...Object.values(draw.tests).map((t) => t.app),
 ];
 const eligible = [...apps]
@@ -68,8 +68,8 @@ const eligible = [...apps]
   .sort();
 const save = () =>
   writeFile("eval/theme-rules/draw.json", `${JSON.stringify(draw, null, 2)}\n`);
-if (attempt === "rehearsal") {
-  if (draw.rehearsal) throw new Error("The rehearsal apps are already drawn");
+if (isRehearsal) {
+  if (draw[attempt]) throw new Error(`The ${attempt} apps are already drawn`);
   const pool = [...apps]
     .filter(
       ([name, a]) =>
@@ -82,11 +82,11 @@ if (attempt === "rehearsal") {
     .map(([name]) => name)
     .sort();
   const random = rng(draw.developmentSeed);
-  draw.rehearsal = [];
-  while (draw.rehearsal.length < 3)
-    draw.rehearsal.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
+  draw[attempt] = [];
+  while (draw[attempt].length < 3)
+    draw[attempt].push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
   await save();
-  console.log(draw.rehearsal, `eligible for the test: ${eligible.length}`);
+  console.log(draw[attempt], `eligible for the test: ${eligible.length}`);
   process.exit(0);
 }
 const hash = execFileSync("git", ["rev-parse", commit], {

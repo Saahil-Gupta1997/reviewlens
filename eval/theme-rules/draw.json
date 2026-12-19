@@ -16,5 +16,10 @@
     "org.connectbot",
     "com.boardgamegeek",
     "com.numix.icons_circle"
+  ],
+  "rehearsal2": [
+    "org.cprados.wificellmanager",
+    "com.dozuki.ifixit",
+    "com.plusonelabs.calendar"
   ]
 }

@@ -1,0 +1,257 @@
+{
+  "set": "rehearsal",
+  "reviews": 178,
+  "dropped": 2,
+  "before": {
+    "caught": 0.053,
+    "caughtCI": [
+      0.014,
+      0.099
+    ],
+    "correct": 0.727,
+    "correctCI": [
+      0.333,
+      1
+    ],
+    "complaints": {
+      "labelled": 152,
+      "flagged": 11,
+      "both": 8
+    },
+    "topByLabels": [
+      [
+        "features",
+        53
+      ],
+      [
+        "reliability",
+        29
+      ],
+      [
+        "usability",
+        13
+      ],
+      [
+        "compatibility",
+        12
+      ],
+      [
+        "design",
+        11
+      ]
+    ],
+    "topByRules": [
+      [
+        "reliability",
+        4
+      ],
+      [
+        "connectivity",
+        3
+      ],
+      [
+        "performance",
+        1
+      ],
+      [
+        "price",
+        1
+      ],
+      [
+        "support",
+        1
+      ]
+    ],
+    "topComplaintOk": false,
+    "coverage": 0.174,
+    "lowRatedExplained": 0.188,
+    "pass": false
+  },
+  "after": {
+    "caught": 0.789,
+    "caughtCI": [
+      0.723,
+      0.854
+    ],
+    "correct": 0.769,
+    "correctCI": [
+      0.695,
+      0.843
+    ],
+    "complaints": {
+      "labelled": 152,
+      "flagged": 156,
+      "both": 120
+    },
+    "topByLabels": [
+      [
+        "features",
+        53
+      ],
+      [
+        "reliability",
+        29
+      ],
+      [
+        "usability",
+        13
+      ],
+      [
+        "compatibility",
+        12
+      ],
+      [
+        "design",
+        11
+      ]
+    ],
+    "topByRules": [
+      [
+        "features",
+        56
+      ],
+      [
+        "reliability",
+        31
+      ],
+      [
+        "updates",
+        17
+      ],
+      [
+        "connectivity",
+        12
+      ],
+      [
+        "usability",
+        12
+      ]
+    ],
+    "topComplaintOk": true,
+    "coverage": 0.798,
+    "lowRatedExplained": 0.906,
+    "pass": true
+  },
+  "themesAfter": [
+    {
+      "theme": "features",
+      "labelled": 53,
+      "flagged": 56,
+      "both": 48,
+      "caught": 0.906,
+      "correct": 0.857
+    },
+    {
+      "theme": "reliability",
+      "labelled": 29,
+      "flagged": 31,
+      "both": 23,
+      "caught": 0.793,
+      "correct": 0.742
+    },
+    {
+      "theme": "usability",
+      "labelled": 13,
+      "flagged": 12,
+      "both": 9,
+      "caught": 0.692,
+      "correct": 0.75
+    },
+    {
+      "theme": "compatibility",
+      "labelled": 12,
+      "flagged": 9,
+      "both": 8,
+      "caught": 0.667,
+      "correct": 0.889
+    },
+    {
+      "theme": "design",
+      "labelled": 11,
+      "flagged": 8,
+      "both": 6,
+      "caught": 0.545,
+      "correct": 0.75
+    },
+    {
+      "theme": "connectivity",
+      "labelled": 10,
+      "flagged": 12,
+      "both": 8,
+      "caught": 0.8,
+      "correct": 0.667
+    },
+    {
+      "theme": "updates",
+      "labelled": 10,
+      "flagged": 17,
+      "both": 10,
+      "caught": 1,
+      "correct": 0.588
+    },
+    {
+      "theme": "content",
+      "labelled": 9,
+      "flagged": 5,
+      "both": 5,
+      "caught": 0.556,
+      "correct": 1
+    },
+    {
+      "theme": "data",
+      "labelled": 2,
+      "flagged": 1,
+      "both": 1,
+      "caught": 0.5,
+      "correct": 1
+    },
+    {
+      "theme": "performance",
+      "labelled": 1,
+      "flagged": 1,
+      "both": 1,
+      "caught": 1,
+      "correct": 1
+    },
+    {
+      "theme": "privacy",
+      "labelled": 1,
+      "flagged": 1,
+      "both": 1,
+      "caught": 1,
+      "correct": 1
+    },
+    {
+      "theme": "support",
+      "labelled": 1,
+      "flagged": 0,
+      "both": 0,
+      "caught": 0,
+      "correct": null
+    },
+    {
+      "theme": "export",
+      "labelled": 0,
+      "flagged": 1,
+      "both": 0,
+      "caught": null,
+      "correct": 0
+    },
+    {
+      "theme": "login",
+      "labelled": 0,
+      "flagged": 1,
+      "both": 0,
+      "caught": null,
+      "correct": 0
+    },
+    {
+      "theme": "notifications",
+      "labelled": 0,
+      "flagged": 1,
+      "both": 0,
+      "caught": null,
+      "correct": 0
+    }
+  ]
+}
