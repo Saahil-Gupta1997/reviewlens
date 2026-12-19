@@ -11,7 +11,24 @@
     "org.telegram.messenger",
     "com.frostwire.android"
   ],
-  "tests": {},
+  "tests": {
+    "first": {
+      "freeze": "db85a3527764005c9c88680d283c04087dc638b7",
+      "seed": 3682968402,
+      "eligible": [
+        "com.danvelazco.fbwrapper",
+        "com.google.android.stardroid",
+        "com.google.zxing.client.android",
+        "com.tmarki.comicmaker",
+        "com.zegoggles.smssync",
+        "net.sourceforge.opencamera",
+        "org.torproject.android",
+        "org.wikipedia",
+        "org.wordpress.android"
+      ],
+      "app": "com.zegoggles.smssync"
+    }
+  },
   "rehearsal": [
     "org.connectbot",
     "com.boardgamegeek",
