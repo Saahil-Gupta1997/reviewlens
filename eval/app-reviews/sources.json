@@ -1,0 +1,113 @@
+{
+  "note": "Every external input to the app-reviews evaluation, pinned to an exact revision. scripts/eval-fetch.mjs downloads these into .cache/eval/ (git-ignored) and checks each file against its sha256.",
+  "dataset": {
+    "id": "sealuzh/app_reviews",
+    "revision": "9eaa95f66364367e8752b0f34c00f67aafa95d15",
+    "file": "data/train-00000-of-00001.parquet",
+    "citation": "Grano, Di Sorbo, Mercaldo, Visaggio, Canfora, Panichella. Android Apps and User Feedback: A Dataset for Software Evolution and Quality Improvement. MALIR 2017, University of Zurich.",
+    "licence": "Not stated by the authors. Review text is never committed; only row identifiers and labels are.",
+    "subset": {
+      "package_name": "com.fsck.k9",
+      "product": "K-9 Mail"
+    }
+  },
+  "models": [
+    {
+      "id": "Xenova/all-MiniLM-L6-v2",
+      "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+      "role": "The model cut in the first evaluation, re-measured on real reviews",
+      "upstream": "sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0)",
+      "files": [
+        "config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "onnx/model_quantized.onnx"
+      ]
+    },
+    {
+      "id": "Snowflake/snowflake-arctic-embed-xs",
+      "revision": "d8c86521100d3556476a063fc2342036d45c106f",
+      "role": "Retrieval-tuned, same size as MiniLM",
+      "upstream": "Snowflake/snowflake-arctic-embed-xs (Apache-2.0)",
+      "files": [
+        "config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "onnx/model_quantized.onnx"
+      ]
+    },
+    {
+      "id": "Xenova/bge-small-en-v1.5",
+      "revision": "ea104dacec62c0de699686887e3f920caeb4f3e3",
+      "role": "Retrieval-tuned, 1.5x MiniLM's size",
+      "upstream": "BAAI/bge-small-en-v1.5 (MIT)",
+      "files": [
+        "config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "onnx/model_quantized.onnx"
+      ]
+    },
+    {
+      "id": "Xenova/ms-marco-MiniLM-L-6-v2",
+      "revision": "a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+      "role": "Cross-encoder reranker over the top candidates",
+      "upstream": "cross-encoder/ms-marco-MiniLM-L-6-v2 (Apache-2.0)",
+      "files": [
+        "config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "onnx/model_quantized.onnx"
+      ]
+    }
+  ],
+  "runtime": {
+    "id": "@huggingface/transformers",
+    "version": "3.8.1",
+    "note": "The same build the app's semantic worker loads.",
+    "files": [
+      {
+        "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js",
+        "as": "transformers.min.js"
+      },
+      {
+        "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm",
+        "as": "ort-wasm-simd-threaded.jsep.wasm"
+      },
+      {
+        "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+        "as": "ort-wasm-simd-threaded.jsep.mjs"
+      }
+    ]
+  },
+  "sha256": {
+    "dataset/sealuzh/app_reviews/data/train-00000-of-00001.parquet": "98ae86405b99fcf2b153f9a0d1a80e8f1ee6be30eade64d1e72958a3fa03369c",
+    "models/Xenova/all-MiniLM-L6-v2/config.json": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+    "models/Xenova/all-MiniLM-L6-v2/tokenizer.json": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+    "models/Xenova/all-MiniLM-L6-v2/tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+    "models/Xenova/all-MiniLM-L6-v2/special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+    "models/Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+    "models/Snowflake/snowflake-arctic-embed-xs/config.json": "d7d071046ab952af96b7abad788db7ab3fc997b465e1b9914ff39707092254ec",
+    "models/Snowflake/snowflake-arctic-embed-xs/tokenizer.json": "91f1def9b9391fdabe028cd3f3fcc4efd34e5d1f08c3bf2de513ebb5911a1854",
+    "models/Snowflake/snowflake-arctic-embed-xs/tokenizer_config.json": "9ca59277519f6e3692c8685e26b94d4afca2d5438deff66483db495e48735810",
+    "models/Snowflake/snowflake-arctic-embed-xs/special_tokens_map.json": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+    "models/Snowflake/snowflake-arctic-embed-xs/onnx/model_quantized.onnx": "e6aa5e656466a73d7c3111e9a3378bd13e5b93af30eaac2b3f13fd56692589a1",
+    "models/Xenova/bge-small-en-v1.5/config.json": "fa73f90bf92c8cace1fbcb709626306f2bdbc9ea3e5b5f94b440df9b6aa56350",
+    "models/Xenova/bge-small-en-v1.5/tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "models/Xenova/bge-small-en-v1.5/tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+    "models/Xenova/bge-small-en-v1.5/special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+    "models/Xenova/bge-small-en-v1.5/onnx/model_quantized.onnx": "6c9c6101a956d62dfb5e7190c538226c0c5bb9cb27b651234b6df063ee7dbfe4",
+    "models/Xenova/ms-marco-MiniLM-L-6-v2/config.json": "d827779a72d27ae68cf878a6fc2e954542663fe21ca515d9f4783fc96be2d37e",
+    "models/Xenova/ms-marco-MiniLM-L-6-v2/tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "models/Xenova/ms-marco-MiniLM-L-6-v2/tokenizer_config.json": "0b29c7bfc889e53b36d9dd3e686dd4300f6525110eaa98c76a5dafceb2029f53",
+    "models/Xenova/ms-marco-MiniLM-L-6-v2/special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+    "models/Xenova/ms-marco-MiniLM-L-6-v2/onnx/model_quantized.onnx": "e9d8ebf845c413e981c175bfe49a3bfa9b3dcce2a3ba54875ee5df5a58639fbe",
+    "runtime/transformers.min.js": "aa5002b70e789798da263f5f99c62bd3e8fcd0c119258a493c40c180648365fa",
+    "runtime/ort-wasm-simd-threaded.jsep.wasm": "c46655e8a94afc45338d4cb2b840475f88e5012d524509916e505079c00bfa39",
+    "runtime/ort-wasm-simd-threaded.jsep.mjs": "08fb86ec433c78bfb032c5d84a68b8e8e5a8d81268fa39e24314179a5767a5b9"
+  }
+}

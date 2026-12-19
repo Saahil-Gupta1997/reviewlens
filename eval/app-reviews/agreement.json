@@ -1,0 +1,166 @@
+{
+  "computed": "2026-12-18",
+  "sample": "audit-sample-v1",
+  "reviews": 100,
+  "decisions": 2500,
+  "microKappa": 0.8642674724306352,
+  "microKappaCI95": [
+    0.8214915516819825,
+    0.9027949533036441
+  ],
+  "observedAgreement": 0.9792,
+  "claudeTags": 201,
+  "authorTags": 217,
+  "sharedTags": 183,
+  "polarityAgreement": 1,
+  "perTag": [
+    {
+      "tag": "usability",
+      "kappa": 0.705497382198953,
+      "claude": 14,
+      "author": 23,
+      "both": 14
+    },
+    {
+      "tag": "comparison",
+      "kappa": 0.7532894736842106,
+      "claude": 6,
+      "author": 7,
+      "both": 5
+    },
+    {
+      "tag": "open-free",
+      "kappa": 0.8071979434447298,
+      "claude": 8,
+      "author": 9,
+      "both": 7
+    },
+    {
+      "tag": "messages",
+      "kappa": 0.8233215547703178,
+      "claude": 14,
+      "author": 12,
+      "both": 11
+    },
+    {
+      "tag": "sync",
+      "kappa": 0.8237885462555066,
+      "claude": 15,
+      "author": 11,
+      "both": 11
+    },
+    {
+      "tag": "accounts",
+      "kappa": 0.8466257668711654,
+      "claude": 6,
+      "author": 8,
+      "both": 6
+    },
+    {
+      "tag": "attachments",
+      "kappa": 0.8466257668711654,
+      "claude": 6,
+      "author": 8,
+      "both": 6
+    },
+    {
+      "tag": "development",
+      "kappa": 0.8466257668711654,
+      "claude": 8,
+      "author": 6,
+      "both": 6
+    },
+    {
+      "tag": "provider",
+      "kappa": 0.8529411764705881,
+      "claude": 10,
+      "author": 13,
+      "both": 10
+    },
+    {
+      "tag": "reliability",
+      "kappa": 0.8631386861313868,
+      "claude": 11,
+      "author": 14,
+      "both": 11
+    },
+    {
+      "tag": "compose",
+      "kappa": 0.8641304347826085,
+      "claude": 8,
+      "author": 8,
+      "both": 7
+    },
+    {
+      "tag": "customization",
+      "kappa": 0.864314789687924,
+      "claude": 7,
+      "author": 9,
+      "both": 7
+    },
+    {
+      "tag": "update",
+      "kappa": 0.8645903859174,
+      "claude": 17,
+      "author": 19,
+      "both": 16
+    },
+    {
+      "tag": "notifications",
+      "kappa": 0.8837209302325582,
+      "claude": 4,
+      "author": 5,
+      "both": 4
+    },
+    {
+      "tag": "setup",
+      "kappa": 0.9177631578947368,
+      "claude": 7,
+      "author": 6,
+      "both": 6
+    },
+    {
+      "tag": "security",
+      "kappa": 0.9177631578947368,
+      "claude": 7,
+      "author": 6,
+      "both": 6
+    },
+    {
+      "tag": "speed",
+      "kappa": 0.9177631578947368,
+      "claude": 6,
+      "author": 7,
+      "both": 6
+    },
+    {
+      "tag": "platform",
+      "kappa": 0.9177631578947368,
+      "claude": 7,
+      "author": 6,
+      "both": 6
+    },
+    {
+      "tag": "battery",
+      "kappa": 0.93573264781491,
+      "claude": 8,
+      "author": 9,
+      "both": 8
+    },
+    {
+      "tag": "design",
+      "kappa": 0.9596774193548386,
+      "claude": 15,
+      "author": 14,
+      "both": 14
+    },
+    {
+      "tag": "encryption",
+      "kappa": 1,
+      "claude": 6,
+      "author": 6,
+      "both": 6
+    }
+  ],
+  "verdict": "labels usable (micro kappa >= 0.60)"
+}

@@ -1,0 +1,172 @@
+{
+  "about": "Exploratory, after the first test failed. Per-theme logistic regression, each app predicted by a model trained on the others; scores are on the test app.",
+  "reviews": 1609,
+  "apps": 18,
+  "rulesAlone": {
+    "caught": 0.653,
+    "correct": 0.665
+  },
+  "models": [
+    {
+      "name": "words and rating",
+      "testApp": [
+        {
+          "threshold": 0.15,
+          "caught": 0.45,
+          "correct": 0.597
+        },
+        {
+          "threshold": 0.2,
+          "caught": 0.423,
+          "correct": 0.647
+        },
+        {
+          "threshold": 0.25,
+          "caught": 0.394,
+          "correct": 0.683
+        },
+        {
+          "threshold": 0.3,
+          "caught": 0.379,
+          "correct": 0.703
+        },
+        {
+          "threshold": 0.35,
+          "caught": 0.345,
+          "correct": 0.704
+        },
+        {
+          "threshold": 0.4,
+          "caught": 0.334,
+          "correct": 0.755
+        },
+        {
+          "threshold": 0.5,
+          "caught": 0.301,
+          "correct": 0.807
+        }
+      ]
+    },
+    {
+      "name": "words, rules and rating",
+      "testApp": [
+        {
+          "threshold": 0.15,
+          "caught": 0.492,
+          "correct": 0.649
+        },
+        {
+          "threshold": 0.2,
+          "caught": 0.463,
+          "correct": 0.698
+        },
+        {
+          "threshold": 0.25,
+          "caught": 0.441,
+          "correct": 0.715
+        },
+        {
+          "threshold": 0.3,
+          "caught": 0.427,
+          "correct": 0.745
+        },
+        {
+          "threshold": 0.35,
+          "caught": 0.4,
+          "correct": 0.764
+        },
+        {
+          "threshold": 0.4,
+          "caught": 0.374,
+          "correct": 0.773
+        },
+        {
+          "threshold": 0.5,
+          "caught": 0.333,
+          "correct": 0.82
+        }
+      ]
+    },
+    {
+      "name": "words, rules and rating, stronger regularisation",
+      "testApp": [
+        {
+          "threshold": 0.15,
+          "caught": 0.49,
+          "correct": 0.626
+        },
+        {
+          "threshold": 0.2,
+          "caught": 0.464,
+          "correct": 0.691
+        },
+        {
+          "threshold": 0.25,
+          "caught": 0.437,
+          "correct": 0.731
+        },
+        {
+          "threshold": 0.3,
+          "caught": 0.403,
+          "correct": 0.752
+        },
+        {
+          "threshold": 0.35,
+          "caught": 0.38,
+          "correct": 0.793
+        },
+        {
+          "threshold": 0.4,
+          "caught": 0.34,
+          "correct": 0.796
+        },
+        {
+          "threshold": 0.5,
+          "caught": 0.292,
+          "correct": 0.853
+        }
+      ]
+    },
+    {
+      "name": "rules and rating",
+      "testApp": [
+        {
+          "threshold": 0.15,
+          "caught": 0.536,
+          "correct": 0.56
+        },
+        {
+          "threshold": 0.2,
+          "caught": 0.501,
+          "correct": 0.581
+        },
+        {
+          "threshold": 0.25,
+          "caught": 0.476,
+          "correct": 0.613
+        },
+        {
+          "threshold": 0.3,
+          "caught": 0.456,
+          "correct": 0.623
+        },
+        {
+          "threshold": 0.35,
+          "caught": 0.441,
+          "correct": 0.634
+        },
+        {
+          "threshold": 0.4,
+          "caught": 0.429,
+          "correct": 0.652
+        },
+        {
+          "threshold": 0.5,
+          "caught": 0.408,
+          "correct": 0.744
+        }
+      ]
+    }
+  ],
+  "anyPasses": false
+}

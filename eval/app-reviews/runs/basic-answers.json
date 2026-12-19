@@ -1,0 +1,411 @@
+{
+  "about": "answerQuestion(reviews, question) from lib/reviewlens/intelligence.ts at e63039b (after DEC-14): the basic-mode answer. themes lists the taxonomy themes the question names; none means evidence can only be found by shared words.",
+  "results": {
+    "q01": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q02": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q03": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q04": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q05": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q06": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q07": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "login",
+        "export"
+      ]
+    },
+    "q08": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q09": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "connectivity"
+      ]
+    },
+    "q10": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "support"
+      ]
+    },
+    "q11": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "support"
+      ]
+    },
+    "q12": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q13": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q14": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q15": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q16": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q17": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q18": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q19": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "reliability"
+      ]
+    },
+    "q20": {
+      "status": "limited",
+      "citations": 8,
+      "themes": [
+        "performance"
+      ]
+    },
+    "q21": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "battery"
+      ]
+    },
+    "q22": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q23": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "performance"
+      ]
+    },
+    "q24": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "performance"
+      ]
+    },
+    "q25": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "usability"
+      ]
+    },
+    "q26": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q27": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q28": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "usability"
+      ]
+    },
+    "q29": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "usability"
+      ]
+    },
+    "q30": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q31": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q32": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q33": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q34": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q35": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q36": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q37": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q38": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q39": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q40": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q41": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q42": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q43": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q44": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q45": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q46": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "quality"
+      ]
+    },
+    "q47": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q48": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q49": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q50": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "reliability"
+      ]
+    },
+    "q51": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q52": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q53": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q54": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q55": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q56": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q57": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q58": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "q59": {
+      "status": "supported",
+      "citations": 8,
+      "themes": [
+        "performance",
+        "export"
+      ]
+    },
+    "q60": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a01": {
+      "status": "limited",
+      "citations": 2,
+      "themes": [
+        "price"
+      ]
+    },
+    "a02": {
+      "status": "limited",
+      "citations": 7,
+      "themes": []
+    },
+    "a03": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a04": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a05": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a06": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a07": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a08": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a09": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a10": {
+      "status": "limited",
+      "citations": 3,
+      "themes": [
+        "billing"
+      ]
+    },
+    "a11": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a12": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a13": {
+      "status": "limited",
+      "citations": 8,
+      "themes": []
+    },
+    "a14": {
+      "status": "limited",
+      "citations": 0,
+      "themes": []
+    }
+  }
+}

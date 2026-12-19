@@ -1,0 +1,24 @@
+.static-demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1.25rem;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.static-demo-banner strong {
+  color: #fff;
+}
+.static-demo-links {
+  display: flex;
+  gap: 1rem;
+}
+.static-demo-links a {
+  color: #93c5fd;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

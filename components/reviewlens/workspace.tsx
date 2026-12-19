@@ -82,6 +82,7 @@ import {
   filterReviews,
   compare,
   TAXONOMY,
+  themeFit,
   answerQuestion,
 } from "@/lib/reviewlens/intelligence";
 import {
@@ -250,7 +251,7 @@ function ExportBrief({ dataset, rows }: { dataset: Dataset; rows: Review[] }) {
                 `- Investigate ${t.label.toLowerCase()}; validate the cited cases, assign an owner, and compare the theme's negative mention rate after any change.`,
             )
             .join("\n") +
-          `\n\n## Method and limitations\n\nEnglish-language rules classify feature mentions and sentiment. ${Math.round(s.coverage * 100)}% of reviews match a recognised theme. Reviews may mention multiple themes; counts are not unique people. Review patterns do not establish causation.\n`;
+          `\n\n## Method and limitations\n\nEnglish-language rules classify feature mentions and sentiment. ${Math.round(s.coverage * 100)}% of reviews match a recognised theme. ${themeFit(s).note ? `${themeFit(s).note} ` : ""}Reviews may mention multiple themes; counts are not unique people. Review patterns do not establish causation.\n`;
         download("reviewlens-insight-brief.md", content);
       }}
     >
@@ -852,6 +853,12 @@ export default function Workspace() {
                         text="Try broader filters or inspect reviews that were not classified."
                       />
                     )}
+                    {!themeFit(summary).ok && (
+                      <p className="footnote" role="note">
+                        <strong>Limited evidence.</strong>{" "}
+                        {themeFit(summary).note}
+                      </p>
+                    )}
                     <p className="footnote">
                       Negative feature mentions across all scoped reviews.
                       Reviews can discuss multiple themes.
@@ -1094,7 +1101,9 @@ export default function Workspace() {
                         >
                           {answer.status === "supported"
                             ? "Evidence available"
-                            : answer.status === "clarify"
+                            : answer.status === "interpreted"
+                              ? "Quotes verified · claims not checked"
+                              : answer.status === "clarify"
                               ? "Clarification needed"
                               : answer.status === "unsupported"
                                 ? "Outside supported scope"
@@ -1543,6 +1552,14 @@ export default function Workspace() {
                         ))}
                       </TableBody>
                     </Table>
+                    {compared.themes.length > 0 && !themeFit(summary).ok && (
+                      <p className="method-note" role="note">
+                        <span>
+                          <strong>Limited evidence.</strong>{" "}
+                          {themeFit(summary).note}
+                        </span>
+                      </p>
+                    )}
                     <p className="method-note">
                       These are observational differences, not proof of
                       causation. Small groups and rule-based labels can produce

@@ -1,0 +1,74 @@
+{
+  "note": "First look only: each row is the rules as they stood before anyone had read that set. Re-scored after fixes, every set clears 70/70, which says nothing about unseen apps.",
+  "rehearsals": [
+    {
+      "set": "rehearsal",
+      "reviews": 178,
+      "rules": "uncommitted draft",
+      "caught": 0.513,
+      "caughtCI": [
+        0.43,
+        0.596
+      ],
+      "correct": 0.619,
+      "correctCI": [
+        0.524,
+        0.716
+      ],
+      "topComplaintOk": true,
+      "oldRulesCaught": 0.053
+    },
+    {
+      "set": "rehearsal2",
+      "reviews": 178,
+      "rules": "69eba16",
+      "caught": 0.582,
+      "caughtCI": [
+        0.503,
+        0.66
+      ],
+      "correct": 0.687,
+      "correctCI": [
+        0.607,
+        0.759
+      ],
+      "topComplaintOk": true,
+      "oldRulesCaught": 0.07
+    },
+    {
+      "set": "rehearsal3",
+      "reviews": 180,
+      "rules": "f57e726",
+      "caught": 0.652,
+      "caughtCI": [
+        0.563,
+        0.737
+      ],
+      "correct": 0.748,
+      "correctCI": [
+        0.675,
+        0.821
+      ],
+      "topComplaintOk": true,
+      "oldRulesCaught": 0.061
+    },
+    {
+      "set": "rehearsal4",
+      "reviews": 180,
+      "rules": "4afcdcf",
+      "caught": 0.634,
+      "caughtCI": [
+        0.556,
+        0.712
+      ],
+      "correct": 0.675,
+      "correctCI": [
+        0.595,
+        0.754
+      ],
+      "topComplaintOk": true,
+      "oldRulesCaught": 0.052
+    }
+  ],
+  "forecast": "Written before the test app was drawn: about 64% caught and 71% correct, the average of the last two. A narrow miss is more likely than a pass."
+}

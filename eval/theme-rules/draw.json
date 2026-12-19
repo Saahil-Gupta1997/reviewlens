@@ -1,0 +1,52 @@
+{
+  "development": [
+    "com.fsck.k9",
+    "org.geometerplus.zlibrary.ui.android",
+    "com.ringdroid",
+    "com.google.android.apps.authenticator2",
+    "org.npr.android.news"
+  ],
+  "developmentSeed": 20261219,
+  "withdrawn": [
+    "org.telegram.messenger",
+    "com.frostwire.android"
+  ],
+  "tests": {
+    "first": {
+      "freeze": "db85a3527764005c9c88680d283c04087dc638b7",
+      "seed": 3682968402,
+      "eligible": [
+        "com.danvelazco.fbwrapper",
+        "com.google.android.stardroid",
+        "com.google.zxing.client.android",
+        "com.tmarki.comicmaker",
+        "com.zegoggles.smssync",
+        "net.sourceforge.opencamera",
+        "org.torproject.android",
+        "org.wikipedia",
+        "org.wordpress.android"
+      ],
+      "app": "com.zegoggles.smssync"
+    }
+  },
+  "rehearsal": [
+    "org.connectbot",
+    "com.boardgamegeek",
+    "com.numix.icons_circle"
+  ],
+  "rehearsal2": [
+    "org.cprados.wificellmanager",
+    "com.dozuki.ifixit",
+    "com.plusonelabs.calendar"
+  ],
+  "rehearsal3": [
+    "org.dsandler.apps.markers",
+    "com.better.alarm",
+    "com.moez.QKSMS"
+  ],
+  "rehearsal4": [
+    "org.kde.necessitas.ministro",
+    "com.duckduckgo.mobile.android",
+    "com.seb.SLWP"
+  ]
+}

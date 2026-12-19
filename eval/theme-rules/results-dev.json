@@ -1,0 +1,281 @@
+{
+  "set": "dev",
+  "reviews": 295,
+  "dropped": 5,
+  "before": {
+    "caught": 0.067,
+    "caughtCI": [
+      0.04,
+      0.096
+    ],
+    "correct": 0.677,
+    "correctCI": [
+      0.514,
+      0.848
+    ],
+    "complaints": {
+      "labelled": 314,
+      "flagged": 31,
+      "both": 21
+    },
+    "topByLabels": [
+      [
+        "reliability",
+        101
+      ],
+      [
+        "features",
+        43
+      ],
+      [
+        "compatibility",
+        30
+      ],
+      [
+        "connectivity",
+        25
+      ],
+      [
+        "design",
+        21
+      ]
+    ],
+    "topByRules": [
+      [
+        "reliability",
+        14
+      ],
+      [
+        "connectivity",
+        5
+      ],
+      [
+        "performance",
+        5
+      ],
+      [
+        "sound",
+        3
+      ],
+      [
+        "battery",
+        2
+      ]
+    ],
+    "topComplaintOk": true,
+    "coverage": 0.271,
+    "lowRatedExplained": 0.133,
+    "pass": false
+  },
+  "after": {
+    "caught": 0.787,
+    "caughtCI": [
+      0.736,
+      0.835
+    ],
+    "correct": 0.71,
+    "correctCI": [
+      0.662,
+      0.757
+    ],
+    "complaints": {
+      "labelled": 314,
+      "flagged": 348,
+      "both": 247
+    },
+    "topByLabels": [
+      [
+        "reliability",
+        101
+      ],
+      [
+        "features",
+        43
+      ],
+      [
+        "compatibility",
+        30
+      ],
+      [
+        "connectivity",
+        25
+      ],
+      [
+        "design",
+        21
+      ]
+    ],
+    "topByRules": [
+      [
+        "reliability",
+        117
+      ],
+      [
+        "features",
+        51
+      ],
+      [
+        "compatibility",
+        33
+      ],
+      [
+        "connectivity",
+        29
+      ],
+      [
+        "updates",
+        22
+      ]
+    ],
+    "topComplaintOk": true,
+    "coverage": 0.82,
+    "lowRatedExplained": 0.938,
+    "pass": true
+  },
+  "themesAfter": [
+    {
+      "theme": "reliability",
+      "labelled": 101,
+      "flagged": 117,
+      "both": 90,
+      "caught": 0.891,
+      "correct": 0.769
+    },
+    {
+      "theme": "features",
+      "labelled": 43,
+      "flagged": 51,
+      "both": 29,
+      "caught": 0.674,
+      "correct": 0.569
+    },
+    {
+      "theme": "compatibility",
+      "labelled": 30,
+      "flagged": 33,
+      "both": 27,
+      "caught": 0.9,
+      "correct": 0.818
+    },
+    {
+      "theme": "connectivity",
+      "labelled": 25,
+      "flagged": 29,
+      "both": 21,
+      "caught": 0.84,
+      "correct": 0.724
+    },
+    {
+      "theme": "design",
+      "labelled": 21,
+      "flagged": 17,
+      "both": 14,
+      "caught": 0.667,
+      "correct": 0.824
+    },
+    {
+      "theme": "updates",
+      "labelled": 19,
+      "flagged": 22,
+      "both": 18,
+      "caught": 0.947,
+      "correct": 0.818
+    },
+    {
+      "theme": "usability",
+      "labelled": 14,
+      "flagged": 14,
+      "both": 6,
+      "caught": 0.429,
+      "correct": 0.429
+    },
+    {
+      "theme": "content",
+      "labelled": 10,
+      "flagged": 7,
+      "both": 2,
+      "caught": 0.2,
+      "correct": 0.286
+    },
+    {
+      "theme": "notifications",
+      "labelled": 9,
+      "flagged": 11,
+      "both": 8,
+      "caught": 0.889,
+      "correct": 0.727
+    },
+    {
+      "theme": "battery",
+      "labelled": 7,
+      "flagged": 8,
+      "both": 7,
+      "caught": 1,
+      "correct": 0.875
+    },
+    {
+      "theme": "performance",
+      "labelled": 7,
+      "flagged": 7,
+      "both": 5,
+      "caught": 0.714,
+      "correct": 0.714
+    },
+    {
+      "theme": "data",
+      "labelled": 6,
+      "flagged": 8,
+      "both": 5,
+      "caught": 0.833,
+      "correct": 0.625
+    },
+    {
+      "theme": "login",
+      "labelled": 6,
+      "flagged": 9,
+      "both": 5,
+      "caught": 0.833,
+      "correct": 0.556
+    },
+    {
+      "theme": "privacy",
+      "labelled": 5,
+      "flagged": 6,
+      "both": 4,
+      "caught": 0.8,
+      "correct": 0.667
+    },
+    {
+      "theme": "export",
+      "labelled": 4,
+      "flagged": 3,
+      "both": 1,
+      "caught": 0.25,
+      "correct": 0.333
+    },
+    {
+      "theme": "support",
+      "labelled": 4,
+      "flagged": 5,
+      "both": 4,
+      "caught": 1,
+      "correct": 0.8
+    },
+    {
+      "theme": "price",
+      "labelled": 2,
+      "flagged": 1,
+      "both": 1,
+      "caught": 0.5,
+      "correct": 1
+    },
+    {
+      "theme": "other",
+      "labelled": 1,
+      "flagged": 0,
+      "both": 0,
+      "caught": 0,
+      "correct": null
+    }
+  ]
+}
