@@ -11,3 +11,6 @@ Written before the sheet for each test app was read.
   server is `connectivity-`.
 - Because the app is about one function, `export` could dominate. The result is also reported
   without that theme.
+- Only complaints are labelled in this set. Praise isn't scored, so marking it would add nothing.
+- Named in a removed or never-built feature (WhatsApp, MMS restore): `features-`. Said to be broken:
+  `reliability-` and `export-`.
