@@ -34,16 +34,16 @@ const ACT =
 
 /** "doesn't <verb>": the app failing at something, bar verbs about the user, wants or options. */
 const DOESNT =
-  "(?:doesn't|does not|won't|will not|isn't|is not|aren't|are not)(?: (?:even|always|properly|really|ever|actually))* (?!(?:have|need|require|support|allow|offer|provide|include|know|think|like|want|mind|matter|care|understand|cost|disappoint|regret|bother|hurt|take|make|look|mean|seem|feel|believe|use|being|going|nothing|anything|having|lacking|missing|asking|amazing|charging|drain|crash|freeze|lag|break|annoy|fail|waste|interfere|slow|hang|spam|track|bug|complicate|clutter|let|get)\\b)(?:[a-z]+ing|(?<=(?:n't|not) (?:(?:even|always|properly|really|ever|actually) )*)(?<!(?:is|are)(?:n't| not) )[a-z]+)";
+  "(?:doesn't|does not|won't|will not|isn't|is not|aren't|are not)(?: (?:even|always|properly|really|ever|actually))* (?!(?:have|need|require|support|allow|offer|provide|include|know|think|like|want|mind|matter|care|understand|cost|disappoint|regret|bother|hurt|take|make|look|mean|seem|feel|believe|use|being|going|nothing|anything|having|lacking|missing|asking|amazing|charging|drain|crash|freeze|lag|break|annoy|fail|waste|interfere|slow|hang|spam|track|control|sell|collect|compare|bug|complicate|clutter|let|get)\\b)(?:[a-z]+ing|(?<=(?:n't|not) (?:(?:even|always|properly|really|ever|actually) )*)(?<!(?:is|are)(?:n't| not) )[a-z]+)";
 
 /** "not switching", "keeps reverting", "never turns on", "unable to register". */
 const NOT_DOING =
-  "(?:not (?!going|being|having|trying|asking|saying|using|looking|lacking|wanting|knowing|complaining|disappoint|only|everything|anything|nothing|interest|surpris|bother)[a-z]+ing|keeps (?!getting better|improving|working|adding|going|updating|me |it |my )[a-z]+ing|never (?:works?|turns?|loads?|opens?|connects?|updates?|remembers?|shows?|finds?|lets?|gets?)|unable to (?!say|fault|live)[a-z]+)";
+  "(?:not (?!going|being|having|trying|asking|saying|using|looking|lacking|wanting|knowing|complaining|disappoint|only|everything|anything|nothing|interest|surpris|bother|track|sell|collect|censor)[a-z]+ing|keeps (?!getting better|improving|working|adding|going|updating|me |it |my )[a-z]+ing|never (?:works?|turns?|loads?|opens?|connects?|updates?|remembers?|shows?|finds?|lets?)|unable to (?!say|fault|live)[a-z]+)";
 /** "can't turn it off", "wouldn't let me type", "didn't go off". */
 const COULDNT =
-  "(?:(?:can't|cannot|can not|couldn't) (?:even |seem to |really )?(?!wait|live|beat|complain|fault|go wrong|say|believe|recommend|imagine|get enough|stress|express|thank|help but|stand|afford|remember|tell|understand|figure|be|do without|find|change|alter|customi|edit|choose|select|sort|filter|resize|move|contact|reach|report|see any|ask)[a-z]+|(?:won't|wouldn't|doesn't|does not|didn't|did not|not|never) (?:even )?let (?:me|you|us)(?! down)|(?<!\\bi )(?:didn't|did not|never did) (?!have|need|know|like|want|mind|think|crash|disappoint|expect|realize|realise|ask|get it|let)[a-z]+)";
+  "(?:(?:can't|cannot|can not|couldn't) (?:even |seem to |really )?(?!wait|live|beat|complain|fault|go wrong|say|believe|recommend|imagine|get enough|stress|express|thank|help but|stand|afford|remember|tell|understand|figure|be|do without|find|change|alter|customi|edit|choose|select|sort|filter|resize|move|contact|reach|report|see any|ask|rate|add|compare|do that|do this)[a-z]+|(?:won't|wouldn't|doesn't|does not|didn't|did not|not|never) (?:even )?let (?:me|you|us)(?! down)|(?<!\\bi )(?:didn't|did not|never did) (?!have|need|know|like|want|mind|think|crash|disappoint|expect|realize|realise|ask|get it|let)[a-z]+)";
 const ANDROID =
-  "(?:lollipop|mar?sh?mallow|nougat|kit ?kat|jelly ?bean|oreo|android|[4-8]\\.\\d)";
+  "(?:lollipop|mar?sh?m[ae]llow|nougat|kit ?kat|jelly ?bean|oreo|android|[4-8]\\.\\d)";
 
 export const TAXONOMY: Theme[] = [
   {
@@ -96,7 +96,7 @@ export const TAXONOMY: Theme[] = [
       "slow(?:er|est|ly|s|ed|ing)?",
       "lag(?:s|gy|ging|ged)?",
       "fr(?:ee|o)z(?:e|es|en|ing)",
-      "hangs?",
+      "hang(?:s|ing)?",
       "hung",
       "loading",
       "load times?",
@@ -119,7 +119,8 @@ export const TAXONOMY: Theme[] = [
       "(?:takes?|taking)(?: \\w+){0,4} (?:seconds|minutes|mins|secs) to",
       "un-?optimi[sz]ed",
       "delay to open",
-      "hangs",
+      "hang(?:s|ing)",
+      "loading forever",
       "(?:not|isn't|less) (?:very |so |as )?(?:fast|responsive|smooth|quick)",
       "(?:poor|bad|declining|terrible) performance",
     ),
@@ -169,7 +170,7 @@ export const TAXONOMY: Theme[] = [
       "unusable",
       "(?:has |had |just |suddenly |randomly )stopped",
       "(?:stops|stopped|stop) (?:\\w+ )?(?:work\\w*|play\\w*|respond\\w*|load\\w*|send\\w*|receiv\\w*|connect\\w*|updat\\w*|sync\\w*)",
-      "keeps? (?:stopping|closing|failing|saying|asking|telling|restarting|skipping|popping)",
+      "(?:keeps?|kept) (?:stopping|closing|failing|saying|asking|telling|restarting|skipping|popping)",
       "(?:blank|black|white) (?:screen|page)",
       "skip(?:s|ping)",
       "cuts? (?:off|out)",
@@ -185,7 +186,9 @@ export const TAXONOMY: Theme[] = [
       NOT_DOING,
       COULDNT,
       "(?:only|barely|hardly|rarely|sometimes|half) works",
-      "refuses to",
+      "refuses? to",
+      "(?:went|goes|gone|turned|turns|gets?|became) (?:\\w+ )?(?:white|black|blank|funny|weird|crazy|haywire)",
+      "(?:is|are) (?:reversed|backwards|inverted)",
       "mess(?:es|ed|ing)? (?:\\w+ )?up",
       "(?:randomly|suddenly|constantly|just|always) (?:clos\\w+|quits?|exits?|restarts?|shuts?)",
       "(?:please|pls|plz|needs?|must|hope\\w*)(?: \\w+){0,4} fix(?:ed|ing|es)?",
@@ -259,7 +262,7 @@ export const TAXONOMY: Theme[] = [
     context: true,
     requests: false,
     mention: re(
-      `(?<!(?:not|n't|to|${ANDROID}|phone|event|os|system) )updat(?:e|ed|es|ing)(?! ?:| (?:the|my|this) (?:rating|review|stars?)|(?: \\w+){0,3} ${ANDROID}| my (?:phone|device|tablet))`,
+      `(?<!(?:not|n't|to|be|needs?|gets?|please|${ANDROID}|phone|event|os|system) )updat(?:e|ed|es|ing)(?! ?:| needed| required| (?:the|my|this) (?:rating|review|stars?)|(?: \\w+){0,3} ${ANDROID}| my (?:phone|device|tablet))`,
       `(?<!(?:${ANDROID}|phone|os|system) )upgrad(?:e|ed|es|ing)(?! (?:my |to a |to an )?(?:phone|device|tablet)|(?: \\w+){0,3} ${ANDROID})`,
       "(?:new|newer|newest|latest|last|recent|current|previous|old|older) (?:version|release|build|change)s?",
       "v ?\\d+\\.[\\dx.]+",
@@ -329,6 +332,10 @@ export const TAXONOMY: Theme[] = [
       "where (?:is|are|do|can|did)",
       "not (?:very |so |at all |that )?(?:intuitive|user[ -]?friendly|easy|clear|obvious)",
       "fussy",
+      "(?<=^(?:\\w+ ){0,3})how to \\w+",
+      "no idea (?:what|how|why)",
+      "unable to find",
+      "too sensitive",
       "bewilder\\w*",
       "(?:don't|do not|didn't) get it",
       "fiddly",
@@ -419,7 +426,7 @@ export const TAXONOMY: Theme[] = [
       "make (?:\\w+ ){1,5}(?:bigger|smaller|larger|thinner|easier)",
       "(?:doesn't|does not|didn't|won't|will not|not|without) (?:\\w+ )?(?:support|accept|include)",
       "(?:would|it'd|i'd)(?: \\w+)? (?:be|like|love)(?: \\w+){0,3} (?:nice|great|good|better|helpful|useful|perfect|awesome|handy|if|to see|to have|option|ability)",
-      "(?:any )?recommendation",
+      "(?:my|only|one) recommendation",
       "wish(?:ed)?(?! (?:it|this|they|you) (?:work|would work|did|was|were))",
       "lack(?:s|ing)?(?! (?:of (?:security|info|information|support|respect|testing)|in the (?:design|ui|look)))",
       "missing(?: an?| the| some)? (?:feature|option|function\\w*|button|setting)s?",
@@ -440,13 +447,16 @@ export const TAXONOMY: Theme[] = [
       "not supporting",
       "needs? (?:to (?:include|have|add|be able)|different|tighter|better|an? \\w+ (?:option|button|mode|feature))",
       "(?:\\w+) integration",
-      "(?:cannot|can't|can not|unable to) (?:alter|change|customi[sz]e|edit|choose|select|sort|filter|resize|move)",
+      "(?:cannot|can't|can not|unable to) (?:add|alter|change|customi[sz]e|edit|choose|select|sort|filter|resize|move)",
       "any way",
+      "why no \\w+",
+      "needs (?!to|work|improve|fix|updat|love|help|polish|bug|nothing|no|and|for|in|are|is|when|as|so|with|of|on|it|i|this|that|but|very|perfect|permission|major|serious)\\w+",
       "(?:still |only thing |things? |features? )missing",
       "(?:is|are|it's) missing",
       "missing (?:features?|icons|functions?|options?)",
       "(?:needs?|could use)(?: \\w+)? (?:the|support|some|more)(?! (?:\\w+ )?(?:work|improvement|love|help|bug|fix\\w*|polish))",
       "more \\w+(?: \\w+)? would",
+      "could (?:it|this)(?: \\w+)? be (?:updated|made|added|changed)",
       "would (?:make|totally|really make)",
       "as soon as (?:they|the|you|this)",
       "when (?:are|will)(?: \\w+){0,2} (?:getting|add|get|have|support)",
@@ -476,6 +486,17 @@ export const TAXONOMY: Theme[] = [
     mention: re(
       "(?:in)?compatib\\w+",
       "samsung",
+      "alcatel",
+      "micromax",
+      "zte",
+      "acer",
+      "nokia",
+      "oppo",
+      "vivo",
+      "kindle",
+      "chromebook",
+      "tab ?\\d\\w*",
+      "(?:my|the) (?:note|tab)",
       "galaxy",
       "nexus(?: \\w+)?",
       "google pixel",
@@ -489,12 +510,12 @@ export const TAXONOMY: Theme[] = [
       "xiaomi",
       "lenovo",
       "asus",
-      "(?:s[3-8]|note ?\\d)(?: edge| plus)?",
+      "(?:s[3-9]|note ?\\d)(?: ?edge| ?plus| ?mini)?",
       "android (?:[4-8](?:\\.\\d)*|wear|tv|os)",
       "(?:v|version|os|running|on|with)\\.? ?[4-8]\\.\\d(?:\\.\\d)*",
       "kit ?kat",
       "lollipop",
-      "mar?sh?mallow",
+      "mar?sh?m[ae]llow",
       "nougat",
       "dual sim",
       "tablets?",
@@ -558,6 +579,9 @@ export const TAXONOMY: Theme[] = [
       "misinformation",
       "misleading",
       "one[ -]sided",
+      "(?:your|their|political) (?:agenda|opinions?|politics)",
+      "(?:far|extreme|too) (?:left|right)(?!\\w)",
+      "(?:left|right)[ -]wing",
       "not (?:\\w+ )?enough \\w+",
       "(?:too|very|really|rally|so) (?:few|less|limited) \\w+",
       "(?:limited|poor|small) (?:selection|choice|amount|variety|content|collection)",
@@ -732,6 +756,8 @@ export const TAXONOMY: Theme[] = [
       "power (?:consumption|usage|hungry|drain)",
       "resource[ -]hungry",
       "(?:storage|mobile|phone|internal|disk) (?:space|memory)",
+      "memory hog",
+      "bloat(?:ed|ware)",
       "data usage",
       "wake ?locks?",
       "(?:uses?|using|takes?|eats?|hogs?) (?:\\w+ ){0,4}(?:memory|ram|cpu|resources|storage|space|data|bandwidth)",
@@ -739,6 +765,9 @@ export const TAXONOMY: Theme[] = [
     ),
     gripe: re(
       "(?:drain|eat|kill|destroy|hog|suck)\\w*(?: \\w+){0,4} batter(?:y|ies)",
+      "(?:takes|uses) (?:up )?(?:all|a lot|too much)(?: \\w+){0,3} batter(?:y|ies)",
+      "memory hog",
+      "bloat(?:ed|ware)",
       "batter(?:y|ies)(?: \\w+){0,2} (?:drain\\w*|hog|hungry|killer|eater)",
       "power (?:consumption|hungry|drain)",
       "resource[ -]hungry",
@@ -820,7 +849,7 @@ const NOT_A_FAILURE =
 const EXCESS =
   /\btoo (?:long|much|short|little|high|expensive|small|big|late|slow|many)\b|\bnot (?:work|load|connect|respond|arriv)/;
 
-/** Lower case, plain apostrophes, and "cant"/"wont" spelled as contractions. */
+/** Lower case, plain apostrophes, "cant"/"wont" as contractions, "u"/"ur"/"plz" spelled out. */
 function normalise(text: string) {
   return text
     .toLowerCase()
@@ -828,7 +857,10 @@ function normalise(text: string) {
     .replace(
       /\b(can|won|don|doesn|didn|isn|wasn|aren|weren|couldn|wouldn|shouldn|hasn|haven)t\b/g,
       "$1't",
-    );
+    )
+    .replace(/\bu\b/g, "you")
+    .replace(/\bur\b/g, "your")
+    .replace(/\b(?:plz+|pls|plse)\b/g, "please");
 }
 const count = (text: string, words: RegExp, negated: (hit: boolean) => void) => {
   for (const m of text.matchAll(words))

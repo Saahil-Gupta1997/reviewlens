@@ -68,20 +68,20 @@
     "pass": false
   },
   "after": {
-    "caught": 0.783,
+    "caught": 0.787,
     "caughtCI": [
-      0.731,
-      0.833
+      0.736,
+      0.835
     ],
-    "correct": 0.711,
+    "correct": 0.71,
     "correctCI": [
-      0.664,
-      0.758
+      0.662,
+      0.757
     ],
     "complaints": {
       "labelled": 314,
-      "flagged": 346,
-      "both": 246
+      "flagged": 348,
+      "both": 247
     },
     "topByLabels": [
       [
@@ -112,7 +112,7 @@
       ],
       [
         "features",
-        49
+        51
       ],
       [
         "compatibility",
@@ -144,10 +144,10 @@
     {
       "theme": "features",
       "labelled": 43,
-      "flagged": 49,
-      "both": 28,
-      "caught": 0.651,
-      "correct": 0.571
+      "flagged": 51,
+      "both": 29,
+      "caught": 0.674,
+      "correct": 0.569
     },
     {
       "theme": "compatibility",

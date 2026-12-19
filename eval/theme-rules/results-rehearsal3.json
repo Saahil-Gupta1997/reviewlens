@@ -73,14 +73,14 @@
       0.767,
       0.895
     ],
-    "correct": 0.797,
+    "correct": 0.786,
     "correctCI": [
-      0.74,
-      0.855
+      0.728,
+      0.846
     ],
     "complaints": {
       "labelled": 132,
-      "flagged": 138,
+      "flagged": 140,
       "both": 110
     },
     "topByLabels": [
@@ -184,15 +184,15 @@
     {
       "theme": "usability",
       "labelled": 4,
-      "flagged": 3,
+      "flagged": 4,
       "both": 2,
       "caught": 0.5,
-      "correct": 0.667
+      "correct": 0.5
     },
     {
       "theme": "battery",
       "labelled": 1,
-      "flagged": 1,
+      "flagged": 2,
       "both": 0,
       "caught": 0,
       "correct": 0
