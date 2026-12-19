@@ -1,8 +1,8 @@
 # Labelling notes
 
-Written before the sheet for each test app was read.
-
 ## First test app: `com.zegoggles.smssync` (SMS Backup+)
+
+Written before its sheet was read:
 
 - The app copies messages to Gmail. A complaint that a backup or restore fails gets `reliability-`, and
   also `export-`, whose definition covers saving and exporting. This follows the rehearsal rule for
@@ -11,6 +11,9 @@ Written before the sheet for each test app was read.
   server is `connectivity-`.
 - Because the app is about one function, `export` could dominate. The result is also reported
   without that theme.
+
+Added while labelling, before the rules were run:
+
 - Only complaints are labelled in this set. Praise isn't scored, so marking it would add nothing.
-- Named in a removed or never-built feature (WhatsApp, MMS restore): `features-`. Said to be broken:
-  `reliability-` and `export-`.
+- A feature that was removed or never built (WhatsApp backup, MMS restore) is `features-`. One the
+  review says is broken is `reliability-` and `export-`.

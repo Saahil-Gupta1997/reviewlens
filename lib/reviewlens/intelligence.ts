@@ -94,27 +94,36 @@ const stop = new Set(
     " ",
   ),
 );
-// Theme counts are only as good as the theme rules, and how well the rules fit varies by
-// dataset: on real email-app reviews they caught 22% of labelled complaints (ISS-12). Labels
-// aren't available at run time, but a close stand-in is: nearly every 1-2 star review contains
-// a complaint (98% by the labels), so the share of them in which the rules found one shows how
-// much the rules miss (23% on the same reviews). Below the bar, theme counts and rankings are
-// "limited", never "supported".
-export const THEME_FIT_BAR = 0.7;
+// How the theme rules did on an app they weren't written for (eval/theme-rules). They missed the
+// bar, so theme counts and rankings are always "limited": nothing in a dataset can earn them
+// "supported" until the rules pass on an unseen app. A dataset-level signal can't stand in for
+// that. On the test app the rules found a complaint in 95% of 1-2 star reviews, but got only
+// about two in three complaints right. A unit test keeps these numbers equal to the result file.
+export const RULES_TEST = {
+  passed: false,
+  caught: 0.653,
+  correct: 0.665,
+  reviews: 598,
+};
+const LOW_FIT = 0.7;
 const MIN_LOW_RATED = 10;
 export function themeFit(st: Stats): { ok: boolean; note: string } {
   const byRating = st.negative >= MIN_LOW_RATED,
     share = byRating ? st.lowRatedExplained / st.negative : st.coverage,
-    ok = share >= THEME_FIT_BAR,
-    pct = Math.round(share * 100);
-  return {
-    ok,
-    note: ok
-      ? ""
-      : byRating
-        ? `The theme rules found a complaint in only ${pct}% of the ${st.negative} reviews rated 1–2 stars here. Theme counts are probably too low, and the biggest complaint may be missing.`
-        : `The theme rules recognise a topic in only ${pct}% of these reviews. Theme counts are probably too low, and the biggest complaint may be missing.`,
-  };
+    pct = Math.round(share * 100),
+    low = share < LOW_FIT;
+  const notes = [];
+  if (low)
+    notes.push(
+      byRating
+        ? `The theme rules found a complaint in only ${pct}% of the ${st.negative} reviews rated 1–2 stars here, so theme counts are probably too low.`
+        : `The theme rules recognise a topic in only ${pct}% of these reviews, so theme counts are probably too low.`,
+    );
+  if (!RULES_TEST.passed)
+    notes.push(
+      `Theme counts are approximate. On ${RULES_TEST.reviews} reviews of an app the rules weren't written for, they found ${Math.round(RULES_TEST.caught * 100)}% of the complaints, and about a third of the complaints they flagged were wrong. Read the cited reviews before acting on a count.`,
+    );
+  return { ok: !notes.length, note: notes.join(" ") };
 }
 export function queryTokens(q: string) {
   return (q.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter(
@@ -769,12 +778,13 @@ export function answerQuestion(
   // BM25 finds reviews that share words with the question; that is not evidence they are about
   // it (ISS-10: "Do users like the cryptocurrency wallet?" found eight reviews of an email app).
   // "supported" needs at least three cited reviews that the theme rules classified under a
-  // theme the question names. Everything else is "limited".
+  // theme the question names, and rules that passed their test. Everything else is "limited".
   const onTheme = found.filter((r) =>
     r.aspects.some((x) => themes.some((t) => t.key === x.key)),
   ).length;
   if (onTheme >= 3) {
-    a.status = "supported";
+    a.status = fit.ok ? "supported" : "limited";
+    if (!fit.ok) a.notes.unshift(fit.note);
     a.summary = `Found ${found.length} relevant review examples in a scope of ${rows.length} reviews; ${onTheme} are classified under ${themes.map((t) => t.label).join(" or ")}. These examples do not establish how common an opinion is.`;
   } else {
     a.status = "limited";

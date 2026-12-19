@@ -1,5 +1,5 @@
 {
-  "about": "answerQuestion(reviews, question) from lib/reviewlens/intelligence.ts in the working tree (after DEC-14): the basic-mode answer. themes lists the taxonomy themes the question names; none means evidence can only be found by shared words.",
+  "about": "answerQuestion(reviews, question) from lib/reviewlens/intelligence.ts at e63039b (after DEC-14): the basic-mode answer. themes lists the taxonomy themes the question names; none means evidence can only be found by shared words.",
   "results": {
     "q01": {
       "status": "limited",

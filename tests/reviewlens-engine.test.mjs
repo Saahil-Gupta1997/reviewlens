@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  RULES_TEST,
   answerQuestion,
   classifyAspects,
   stats,
@@ -488,7 +491,6 @@ test("'supported' is only ever set by a path that computed or matched its result
     "How many reviews are there?",
     "What percentage are two-star?",
     "What is the average rating?",
-    "What are the most common complaints?",
     "Compare version 1.0 vs 2.0",
   ]) {
     const a = answerQuestion(rows, q);
@@ -547,12 +549,15 @@ test("word overlap alone never makes an evidence answer 'supported' (ISS-10)", (
   assert.equal(offTopic.status, "limited");
   assert.ok(offTopic.citations.length > 0);
   assert.match(offTopic.summary, /has not checked/);
-  // A named theme with at least three classified reviews can be supported.
+  // Naming a theme with three classified reviews says so, but the rules that classified them
+  // haven't passed their own test (ISS-12), so it is still limited.
   const onTopic = answerQuestion(
     fixture,
     "What are people saying about login?",
   );
-  assert.equal(onTopic.status, "supported");
+  assert.equal(onTopic.status, "limited");
+  assert.match(onTopic.summary, /are classified under Login/);
+  assert.match(onTopic.notes[0], /Theme counts are approximate/);
   assert.ok(
     onTopic.citations.every((r) => r.text.toLowerCase().includes("log")),
   );
@@ -568,7 +573,7 @@ test("a comparison word alone does not force the comparison route", () => {
   assert.equal(answerQuestion(rows, "Compare the regions").status, "clarify");
   assert.ok(answerQuestion(rows, "Compare EU vs NA").comparison);
 });
-test("theme counts and rankings are 'limited' when the rules miss most low-rated reviews (ISS-12)", () => {
+test("theme counts and rankings stay 'limited' until the rules pass on an unseen app (ISS-12)", () => {
   // Themes are set by hand, so this tests the label and not the vocabulary.
   const login = {
     key: "login",
@@ -584,26 +589,29 @@ test("theme counts and rankings are 'limited' when the rules miss most low-rated
       rating,
       aspects: i < explained ? [login] : [],
     }));
-  const themed = [
+  for (const question of [
     "What are the most common complaints?",
     "How many reviews mention login?",
     "How many reviews complain about login?",
     "What is the average rating of reviews mentioning login?",
-  ];
-  for (const question of themed) {
+  ]) {
+    // Even when the rules explain every low-rated review: coverage isn't accuracy.
+    const full = answerQuestion(dataset(20), question);
+    assert.equal(full.status, "limited", question);
+    assert.match(
+      full.notes[0],
+      /^Theme counts are approximate\. On 598 reviews/,
+    );
     const low = answerQuestion(dataset(5), question);
     assert.equal(low.status, "limited", question);
     assert.match(low.notes[0], /only 25% of the 20 reviews rated 1–2 stars/);
-    assert.equal(
-      answerQuestion(dataset(16), question).status,
-      "supported",
-      question,
-    );
-    // Without enough low ratings to judge by, overall coverage decides.
-    const unrated = answerQuestion(dataset(5, null), themed[0]);
-    assert.equal(unrated.status, "limited");
-    assert.match(unrated.notes[0], /recognise a topic in only 25%/);
   }
+  // Without enough low ratings to judge by, overall coverage decides.
+  const unrated = answerQuestion(
+    dataset(5, null),
+    "What are the most common complaints?",
+  );
+  assert.match(unrated.notes[0], /recognise a topic in only 25%/);
   // Rating arithmetic doesn't depend on the theme rules, so it keeps the top label.
   for (const question of [
     "What percentage are one-star?",
@@ -614,4 +622,60 @@ test("theme counts and rankings are 'limited' when the rules miss most low-rated
       "supported",
       question,
     );
+});
+test("the accuracy shown to users is the measured accuracy of these exact rules", async () => {
+  const result = JSON.parse(
+    await readFile("eval/theme-rules/results-first.json", "utf8"),
+  );
+  assert.deepEqual(RULES_TEST, {
+    passed: result.after.pass,
+    caught: result.after.caught,
+    correct: result.after.correct,
+    reviews: result.reviews,
+  });
+  // Changing the rules makes the published accuracy stale. Test them on a new unseen app
+  // (eval/theme-rules/PREREGISTRATION.md) instead of updating the hash alone.
+  const rules = await readFile("lib/reviewlens/themes.ts", "utf8");
+  assert.equal(
+    createHash("sha256").update(rules.replace(/\r\n/g, "\n")).digest("hex"),
+    result.rulesHash,
+  );
+});
+// Found after the rules were frozen for their test. Fixing it changes the rules, and the accuracy
+// shown to users describes the frozen ones, so it waits for the next tested version.
+test(
+  "'never lets me down' is praise",
+  { todo: "fix with the next tested version of the rules" },
+  () =>
+    assert.ok(
+      classifyAspects("Never lets me down.").every(
+        (a) => a.sentiment !== "negative",
+      ),
+    ),
+);
+test("rules-v3 matches everyday phrasing that rules-v2 missed, and reads negation", () => {
+  const complaints = (text, rating) =>
+    classifyAspects(text, rating)
+      .filter((a) => a.sentiment === "negative")
+      .map((a) => a.key);
+  for (const [text, key] of [
+    ["It crashes every time.", "reliability"],
+    ["Does not sync.", "connectivity"],
+    ["I would like to be able to sort by date.", "features"],
+    ["Never works on my tablet.", "compatibility"],
+    ["I don't know how to use this.", "usability"],
+    ["Worse since the latest update.", "updates"],
+  ])
+    assert.ok(complaints(text).includes(key), `${text} -> ${key}`);
+  for (const text of [
+    "Never crashes.",
+    "No bugs at all.",
+    "Works without any problems.",
+    "It doesn't drain my battery.",
+  ])
+    assert.deepEqual(complaints(text), [], text);
+  // A neutral mention counts as a complaint only when the customer's own rating is low.
+  const neutral = "Notifications arrive in the evening.";
+  assert.deepEqual(complaints(neutral), []);
+  assert.deepEqual(complaints(neutral, 1), ["notifications"]);
 });

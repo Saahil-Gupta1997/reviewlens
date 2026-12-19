@@ -1,4 +1,4 @@
-// Checks the shipped theme rules (classifyAspects in lib/reviewlens/intelligence.ts) against
+// Checks the rules-v2 theme rules (classifyAspects at commit e63039b) against
 // the labels of the app-reviews study. The rules decide every complaint count and the
 // complaint ranking, and the retrieval study didn't test them.
 //
@@ -8,10 +8,8 @@
 //   node scripts/eval-themes.mjs     (after eval-fetch.mjs and eval-corpus.mjs)
 //
 // Writes eval/app-reviews/theme-rules.json: counts only, no review text.
-import { build } from "esbuild";
 import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { engineAt } from "./eval-lib/engine-at.mjs";
 import { DIR, loadStudy } from "./eval-lib/study.mjs";
 
 // Product theme -> label topics that mean the same thing. Themes with no clear counterpart in
@@ -26,18 +24,12 @@ const MAPPING = {
   connectivity: ["sync"],
 };
 
-const outfile = path.resolve("work/eval/intelligence.mjs");
-await build({
-  entryPoints: ["lib/reviewlens/intelligence.ts"],
-  bundle: true,
-  format: "esm",
-  platform: "node",
-  outfile,
-  logLevel: "silent",
-});
-const { TAXONOMY, classifyAspects, stats } = await import(
-  pathToFileURL(outfile).href
-);
+// The rules this check was run on. Their replacement is measured in eval/theme-rules.
+const { TAXONOMY, classifyAspects, stats } = await engineAt("e63039b", [
+  "intelligence.ts",
+  "types.ts",
+  "bm25.ts",
+]);
 
 const corpus = JSON.parse(
   await readFile(".cache/eval/app-reviews/corpus.json", "utf8"),

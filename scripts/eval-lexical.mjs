@@ -2,7 +2,7 @@
 //   S0  the retriever shipped when the study was pre-registered: searchEvidence from
 //       lib/reviewlens/intelligence.ts at commit 05100e4, bundled from git, unchanged
 //   S1  BM25 (scripts/eval-lib/bm25.mjs)
-//   P   the retriever shipped now (DEC-14): searchEvidence from the working tree
+//   P   the retriever shipped by DEC-14: searchEvidence at commit e63039b
 // and records what each version of the basic answer path (answerQuestion) says to each
 // question. It also checks that the product's BM25 (lib/reviewlens/bm25.ts) ranks exactly like
 // S1 on the whole corpus.
@@ -10,15 +10,16 @@
 // basic-answers-before.json and basic-answers.json: review ids, scores and statuses only,
 // never review text.
 import { build } from "esbuild";
-import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { createBM25 } from "./eval-lib/bm25.mjs";
+import { engineAt } from "./eval-lib/engine-at.mjs";
 import { DIR } from "./eval-lib/study.mjs";
 
 const BASELINE_COMMIT = "05100e4";
+const AFTER_COMMIT = "e63039b"; // the engine the study reported after DEC-14
 
 const corpus = JSON.parse(
   await readFile(".cache/eval/app-reviews/corpus.json", "utf8"),
@@ -40,27 +41,13 @@ async function bundle(entry, out) {
   return import(pathToFileURL(outfile).href);
 }
 
-// The baseline engine, extracted from git so S0 stays reproducible after the switch.
-await mkdir("work/eval/baseline", { recursive: true });
-await writeFile(
-  "work/eval/baseline/intelligence.ts",
-  execFileSync(
-    "git",
-    ["show", `${BASELINE_COMMIT}:lib/reviewlens/intelligence.ts`],
-    { encoding: "utf8", maxBuffer: 1 << 26 },
-  ),
-);
-await writeFile(
-  "work/eval/baseline/types.ts",
-  execFileSync("git", ["show", `${BASELINE_COMMIT}:lib/reviewlens/types.ts`], {
-    encoding: "utf8",
-  }),
-);
-const before = await bundle(
-  "work/eval/baseline/intelligence.ts",
-  "work/eval/baseline.mjs",
-);
-const now = await bundle(
+const before = await engineAt(BASELINE_COMMIT, ["intelligence.ts", "types.ts"]);
+const after = await engineAt(AFTER_COMMIT, [
+  "intelligence.ts",
+  "types.ts",
+  "bm25.ts",
+]);
+const today = await bundle(
   "lib/reviewlens/intelligence.ts",
   "work/eval/intelligence.mjs",
 );
@@ -83,7 +70,7 @@ const reviewsFor = (engine) =>
     aspects: engine.classifyAspects(r.text),
   }));
 const reviewsBefore = reviewsFor(before);
-const reviewsNow = reviewsFor(now);
+const reviewsAfter = reviewsFor(after);
 const bm25 = createBM25(corpus);
 
 const round = (x) => Math.round(x * 1e5) / 1e5;
@@ -100,7 +87,7 @@ const runs = {
   P: {
     about:
       "Retriever shipped since DEC-14: searchEvidence(reviews, question, 100) from the working tree. BM25 (S1) with the product's question stopwords and its complaint filter. Not pre-registered; measured after the decision.",
-    run: (q) => ids(now.searchEvidence(reviewsNow, q.question, 100)),
+    run: (q) => ids(after.searchEvidence(reviewsAfter, q.question, 100)),
   },
 };
 
@@ -138,7 +125,7 @@ for (const [system, { about, run }] of Object.entries(runs)) {
 // The whole basic answer path, not only its retriever: status and citation count per question.
 for (const [file, engine, reviews, label] of [
   ["basic-answers-before", before, reviewsBefore, `at ${BASELINE_COMMIT}`],
-  ["basic-answers", now, reviewsNow, "in the working tree (after DEC-14)"],
+  ["basic-answers", after, reviewsAfter, `at ${AFTER_COMMIT} (after DEC-14)`],
 ]) {
   const results = Object.fromEntries(
     questions.map((q) => {
@@ -165,3 +152,14 @@ for (const [file, engine, reviews, label] of [
   );
   console.log(`${file}: statuses recorded for ${questions.length} questions`);
 }
+
+// The engine as it is today isn't part of the published study, but it must never give an
+// off-topic question the top label.
+const reviewsToday = reviewsFor(today);
+for (const q of questions.filter((q) => q.id.startsWith("a")))
+  assert.notEqual(
+    today.answerQuestion(reviewsToday, q.question).status,
+    "supported",
+    q.question,
+  );
+console.log("working tree: no off-topic question is 'supported'");

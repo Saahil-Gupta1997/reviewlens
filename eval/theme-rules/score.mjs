@@ -5,6 +5,7 @@
 // Reads labels-<set>.tsv and the sample in .cache. Writes results-<set>.json (no review text).
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -176,8 +177,15 @@ function evaluate(engine) {
 }
 const a = evaluate(before);
 const b = evaluate(after);
+// Ties the result to the exact rules it measured (line endings aside).
+const rulesHash = createHash("sha256")
+  .update(
+    (await readFile("lib/reviewlens/themes.ts", "utf8")).replace(/\r\n/g, "\n"),
+  )
+  .digest("hex");
 const result = {
   set,
+  rulesHash,
   reviews: reviews.length,
   dropped: sample.length - reviews.length,
   before: a.summary,
