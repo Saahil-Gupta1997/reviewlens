@@ -221,7 +221,7 @@ try {
     "most frequently identified complaint",
   );
   await frame(
-    "Complaints are ranked over the whole dataset. Examples never become the denominator.",
+    "Complaints are ranked over every review, and marked limited: the theme rules missed their accuracy bar.",
   );
   await click(`el('button.citation-pill')`);
   await waitText("Source review");

@@ -1552,6 +1552,14 @@ export default function Workspace() {
                         ))}
                       </TableBody>
                     </Table>
+                    {compared.themes.length > 0 && !themeFit(summary).ok && (
+                      <p className="method-note" role="note">
+                        <span>
+                          <strong>Limited evidence.</strong>{" "}
+                          {themeFit(summary).note}
+                        </span>
+                      </p>
+                    )}
                     <p className="method-note">
                       These are observational differences, not proof of
                       causation. Small groups and rule-based labels can produce

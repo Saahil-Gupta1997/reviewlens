@@ -70,11 +70,12 @@ answer path now has to earn `supported` explicitly.
 - **QA:** two rounds, 21 defects and then a 50-item adversarial report: denominators, query
   parsing, negation, CSV edge cases, scoping, security headers. All were closed with
   regression tests ([PR #1](https://github.com/Saahil-Gupta1997/reviewlens/pull/1)).
-- **Defects:** four [postmortems](postmortems.md). Three share a root cause: showing confidence
+- **Defects:** five [postmortems](postmortems.md). Four share a root cause: showing confidence
   the code hadn't earned. The second surfaced in code review three months after the first was
   fixed, so every other answer path was audited for the same pattern, and "limited" became the
   default that a path must override. The third slipped through that audit, because a shared word
-  counted as "matched", and only real reviews exposed it.
+  counted as "matched", and only real reviews exposed it. The fourth was the complaint ranking: the
+  counting was exact, and what it counted was wrong.
 - **Scope cuts:** on-device retrieval (too slow to index in a browser; [DEC-13](decisions.md#dec-13)), scale beyond 2,000 reviews per dataset
   ([DEC-07](decisions.md#dec-07)), and public multi-tenant hosting (no authenticated identity).
   The static demo makes the product visible without that risk ([DEC-12](decisions.md#dec-12)).
@@ -83,8 +84,10 @@ answer path now has to earn `supported` explicitly.
 
 - **Test the core before the headline.** Every evaluation tested search. Nobody checked
   the theme rules behind the complaint ranking until the business case asked what the product is
-  worth. They catch 22% of the complaints on real reviews, and one run in September would have shown
-  it ([evaluation](evaluation.md#theme-rules-on-real-reviews)).
+  worth. They caught 22% of the complaints on real reviews, and one run in September would have shown
+  it. Rewritten, they catch 65% on an app they'd never seen, still short of the 70% bar, so the
+  product says its counts are approximate
+  ([evaluation](evaluation.md#the-rewritten-rules-on-an-unseen-app)).
 - **Look at competitors and cost before building.** On-device search avoided about $0.0016 of API
   spend per dataset, and the main promise was already on sale elsewhere
   ([brief](product-brief.md)).
@@ -123,6 +126,7 @@ release bars and the stopping rule. Claude designed and ran the 2026-12 study: i
 questions, release bar, labels and harness. I labelled the 100-review audit blind, approved
 replacing keyword search with BM25 and the stricter `supported` rule, and chose to leave the
 AI-answer run out. Claude also drafted the product brief, the delivery record and the launch plan,
-and ran the theme-rule check; their recommendations are proposals until I accept them. I found the rating defect by hand-checking a count, and I
+ran the theme-rule check, rewrote the rules, and labelled and ran their test; its recommendations
+are proposals until I accept them. I found the rating defect by hand-checking a count, and I
 made the call to cut the headline feature. Every commit since 2026-09-11 is reviewable in the
 repository history.

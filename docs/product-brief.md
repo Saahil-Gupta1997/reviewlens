@@ -1,15 +1,16 @@
 # Product brief: should ReviewLens launch?
 
-**Recommendation: no commercial launch.** Publish the free demo, fix the complaint ranking, then
-test the product with five product managers. Their results decide whether it gets any more work.
+**Recommendation: no commercial launch.** Publish the free demo with its complaint counts marked
+"limited", then test the product with five product managers. Their results decide whether it gets any more work.
 
 Decision owner: Saahil Gupta · Status: **proposed**, 2026-12-19 · Drafted with Claude
 
 Three facts drive this:
 
-1. **The core answer isn't good enough on real reviews.** On 1,560 real app reviews the theme
-   rules recognise a topic in 32% of them and catch 22% of the labelled complaints they should.
-   They name the wrong top complaint ([details](#is-the-core-product-good-enough)).
+1. **The core answer isn't good enough on real reviews.** The complaint rules were rewritten after
+   failing their first check. On an app they had never seen they catch 65% of complaints, up from 7%,
+   and get the top one right. The bar, set in advance, was 70%
+   ([details](#is-the-core-product-good-enough)).
 2. **Source links aren't a differentiator.** Four of the six vendors checked already advertise
    answers that lead back to the original feedback.
 3. **Running cost doesn't matter either way.** A full investigation costs an estimated four cents or
@@ -56,7 +57,7 @@ this brief exposed a gap: nobody had tested the theme rules, which produce every
 and the ranking. [Checking them](evaluation.md#theme-rules-on-real-reviews) against the study's
 labels gave:
 
-| On 1,560 K-9 Mail reviews | Result |
+| On 1,560 K-9 Mail reviews, with the old rules | Result |
 | --- | --- |
 | Reviews where the rules recognise any theme | 32% (labels: 87%) |
 | Labelled complaints caught, six comparable themes | 22% |
@@ -64,10 +65,21 @@ labels gave:
 | Top complaint among those themes, by the rules | Crashes & reliability, 89 reviews |
 | Top complaint among those themes, by the labels | Sync, 202 reviews |
 
-The arithmetic is exact and the input is wrong. The app still gives
-that ranking its top label, "Evidence available" (status `supported`).
-The demo hides the problem: its fictional reviews mostly use words the rules know, so it shows 90%
-coverage. This is [ISS-12](risks.md#issues), and it comes before any user test.
+The arithmetic was exact and the input was wrong, and the app still gave that ranking its top label,
+"Evidence available". The demo hid the problem, because its fictional reviews mostly use words the
+rules know.
+
+The rules were then rewritten and tested once on a different app, SMS Backup+:
+
+| On 598 reviews of an unseen app | Bar | Old rules | New rules |
+| --- | --- | --- | --- |
+| Labelled complaints caught | 70% | 7% | 65% |
+| Flagged complaints that match the labels | 70% | 70% | 66% |
+| Top complaint right | Yes | Yes | Yes |
+
+So the ranking is useful for deciding what to read first, and not for quoting a number in a meeting,
+which is what the target user needs. Every complaint count now says so
+([DEC-15](decisions.md#dec-15)).
 
 ## Unit economics
 
@@ -101,13 +113,14 @@ cost.
 
 | Option | For | Against |
 | --- | --- | --- |
-| Launch commercially | Cheap to run | The core ranking fails on real data, competitors already sell the main promise, and there is no user evidence |
-| **Publish free, fix the ranking, test with five PMs** | Cheapest way to learn whether the idea is worth anything | Five people find large problems; they can't prove demand |
-| Stop now | No more effort | Leaves a known fault in a public demo, and the main assumption untested |
+| Launch commercially | Cheap to run | Complaint counts are wrong by about a third on real data, competitors already sell the main promise, and there is no user evidence |
+| **Publish free with counts marked "limited", test with five PMs** | Cheapest way to learn whether the idea is worth anything | Five people find large problems; they can't prove demand |
+| Stop now | No more effort | The main assumption stays untested |
 
-The likely fix is to let a model tag each review's themes at import and keep all counting in code.
-That would cost an estimated $0.03 per 2,000 reviews on `gpt-6-luna`. It would need a key, so
-better rules remain the free option. Either has to pass the same bar.
+Better keyword rules were the free option, and they stopped improving just short of the bar. What's
+left is to let a language model tag each review's themes at import and keep all counting in code. That
+would cost an estimated $0.03 per 2,000 reviews on `gpt-6-luna` and need a key. It is untested, and it
+has to pass the same bar.
 
 ## What would change this recommendation
 

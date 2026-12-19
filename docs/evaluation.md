@@ -14,9 +14,11 @@ and both are now shipped ([DEC-14](decisions.md#dec-14)):
 - **Basic mode over-claimed.** It labelled 6 of 8 off-topic questions `supported`. Now all 8
   are `limited` ([PM-4](postmortems.md#pm-4)).
 
-**The complaint ranking fails on the same reviews.** A later check found that the theme rules catch
-22% of labelled complaints and put the wrong one first
-([below](#theme-rules-on-real-reviews)).
+**The complaint rules were rewritten and still miss their bar.** A check on the same reviews found
+that they caught 22% of labelled complaints and put the wrong one first. The new rules were tested
+once on an app they had never seen: 65% caught and 66% of flags correct, against a bar of 70% for
+both. Complaint counts are now always marked "limited"
+([below](#the-rewritten-rules-on-an-unseen-app)).
 
 The labels hold up: on a 100-review blind audit, the author and Claude agree with κ 0.86
 (95% CI 0.82–0.90). Faithfulness of AI answers has not been measured
@@ -125,9 +127,9 @@ comparison route; they now get evidence.
 
 ## Theme rules on real reviews
 
-**They don't hold up.** The theme rules (`classifyAspects`) decide every complaint count and the
-ranking. The study above tested search, not these rules, so on 2026-12-19 they were checked against
-the same labels. This check is exploratory, not pre-registered. The mapping from product themes to
+**The old rules didn't hold up.** The theme rules (`classifyAspects`) decide every complaint count and
+the ranking. The study above tested search, not these rules, so on 2026-12-19 the version then
+shipped, rules-v2, was checked against the same labels. This check is exploratory, not pre-registered. The mapping from product themes to
 label topics was committed (b9ea97b) before the first run.
 
 | Theme | Complaints by the labels | Flagged by the rules | Both | Caught | Flags correct |
@@ -140,20 +142,61 @@ label topics was committed (b9ea97b) before the first run.
 | Speed | 64 | 33 | 26 | 41% | 79% |
 | **All six** | **595** | **221** | **133** | **22%** | **60%** |
 
-- The rules recognise a theme in 32% of reviews; the labels give a topic to 87%.
-- Asked for the most common complaint, the app answers "Crashes & reliability", 89 of 1,560, and
-  marks it `supported` ("Evidence available" on screen). By the labels, sync has nearly twice as many complaints as crashes and
+- The rules recognised a theme in 32% of reviews; the labels give a topic to 87%.
+- Asked for the most common complaint, the app answered "Crashes & reliability", 89 of 1,560, and
+  marked it `supported` ("Evidence available" on screen). By the labels, sync has nearly twice as many complaints as crashes and
   reliability together.
-- **Why they miss.** The rules match whole words, so "crash" doesn't match "crashes" and "sync"
-  doesn't match "syncing". Several of this app's main complaints (updates, messages, notifications)
-  have no theme at all.
+- **Why they missed.** The rules matched whole words, so "crash" didn't match "crashes" and "sync"
+  didn't match "syncing". Several of this app's main complaints (updates, messages, notifications)
+  had no theme at all.
 
 **Limits.** One app. Labels by Claude, with a blind audit at κ 0.86. Part of the low score for
 Crashes & reliability is a difference in definition: the rules count any "bug" or "error", while the
 labels file those under the feature that broke. The misses don't have that excuse.
 
-Data: [theme-rules.json](../eval/app-reviews/theme-rules.json). Follow-up:
-[ISS-12](risks.md#issues).
+Data: [theme-rules.json](../eval/app-reviews/theme-rules.json).
+
+### The rewritten rules on an unseen app
+
+**Result: not passed.** The [test plan](../eval/theme-rules/PREREGISTRATION.md) fixed the bar before
+any rule changed. Rules-v3 was then written on other apps and frozen, and the freeze commit's own
+hash picked the test app: SMS Backup+, 600 reviews. Claude labelled them from text alone and
+committed the labels before the rules ran on them, once.
+
+| On 598 English reviews | Bar | Old rules | New rules (95% CI) | |
+| --- | --- | --- | --- | --- |
+| Labelled complaints caught | ≥ 70% | 7% | **65%** (61–69) | Missed |
+| Flagged complaints that are correct | ≥ 70% | 70%, on very few flags | **66%** (62–71) | Missed |
+| Top complaint right | Yes | Yes | Yes | Met |
+
+- **It was close, but not bad luck.** The interval for complaints caught stops below 70%. Four
+  rehearsals on 12 other unseen apps had caught 51%, 58%, 65% and 63%, so gains had stopped.
+  The forecast written before the app was drawn said 64% and 71%.
+- **What works.** Crashes & reliability, the largest theme: 78% caught, 83% correct. The top complaint
+  was right, or within 10% of it, in all five tests.
+- **What doesn't.** Requests for missing features (45% caught) are phrased in too many ways for a
+  word list. Devices and Android versions (43% correct) are often mentioned in passing, as in "my new
+  phone", without being the problem.
+- **One dominant topic didn't cause this.** Without the backup-and-restore theme the result is
+  66% and 66%.
+- **A trained model didn't beat the rules.** Afterwards, as an exploration, a small model was trained
+  on the labels from every other app. It caught 46% of complaints at the setting where 70% of its
+  flags were right ([script](../eval/theme-rules/explore-model.mjs)).
+
+**A signal that looked safe wasn't.** The first fix let a ranking keep the top label when the rules
+found a complaint in at least 70% of 1–2 star reviews. On the test app they found one in 95%, so the
+ranking would have read "Evidence available" with a third of its flags wrong. Finding *a* complaint
+isn't finding the *right* one. Complaint counts are now "limited" whatever the dataset, with the
+measured accuracy beside them ([DEC-15](decisions.md#dec-15)).
+
+**Limits.** One app. Claude wrote the rules and the labels, and nobody has audited these labels. The
+plan was amended before the freeze: the first draw had named its apps while the rules were still
+being written, so it was withdrawn. Both facts are in the plan.
+
+Data: [scores](../eval/theme-rules/results-first.json),
+[rehearsals](../eval/theme-rules/rehearsals.json),
+[labelling notes](../eval/theme-rules/labelling-notes.md). The review text isn't published, because
+the dataset's licence isn't stated.
 
 ## The AI answer path
 
@@ -327,7 +370,9 @@ node scripts/eval-lexical.mjs     # old and shipped retrievers, BM25, basic answ
 node scripts/eval-dense.mjs       # embedding, hybrid and reranker runs in headless Chrome (about 40 min)
 node scripts/eval-score.mjs       # scores the committed runs into results.json and REPORT.md
 node scripts/eval-agreement.mjs   # label agreement, once labels-author.tsv exists
-node scripts/eval-themes.mjs      # theme rules against the labels
+node scripts/eval-themes.mjs      # the old theme rules against the labels
+node eval/theme-rules/sample.mjs first   # the unseen app's reviews, into .cache/
+node eval/theme-rules/score.mjs first    # old and new rules against its labels
 node scripts/unit-economics.mjs   # estimated running cost; calls no provider
 ```
 

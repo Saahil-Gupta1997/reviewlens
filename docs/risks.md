@@ -30,7 +30,7 @@ affected feature.
 
 | ID | Risk | P | I | Exp | Response |
 | --- | --- | --- | --- | --- | --- |
-| RSK-03 | Keyword theme rules under-count complaints and rank the wrong one first | 5 | 4 | **20** | **Happened** on the first real dataset checked, 2026-12-19 ([ISS-12](#issues)). Was 16 as a prediction. Coverage is shown with every ranking, which discloses the problem and doesn't control it. Blocks any launch until [Gate 2](delivery.md#launch-plan) passes |
+| RSK-03 | Keyword theme rules under-count complaints and rank the wrong one first | 5 | 3 | **15** | **Happened** on the first real dataset checked, 2026-12-19. Was 20. The rewritten rules catch 65% of complaints on an unseen app, up from 7%, and got the top complaint right. Counts are still wrong by about a third, so they are always marked "limited", with the measured accuracy beside them ([DEC-15](decisions.md#dec-15)). Blocks any launch until [Gate 2](delivery.md#launch-plan) passes |
 | RSK-05 | Generated interpretations are faithful to quotes but wrong in claim | 3 | 4 | **12** | Opt-in, user-funded, labelled `interpreted`. Blocked from any quality claim until ISS-04 is closed |
 | RSK-06 | One model (Claude) wrote the evaluation's codebook, questions and labels | 2 | 3 | 6 | Was 12 on the 24-review set. Now 1,560 real reviews and 73 questions with intervals, and a blind audit agrees at κ 0.86. Questions written by someone outside the project would retire the rest ([evaluation](evaluation.md#what-would-make-the-numbers-trustworthy)) |
 | RSK-07 | Provider cost runs away | 2 | 4 | 8 | Controlled by RISK-08 |
@@ -46,7 +46,7 @@ affected feature.
 | ISS-04 | Generated-answer faithfulness is unmeasured | Open; left out of the 2026-12 round, harness tested with stubs only | Run `scripts/eval-answers.mjs` against a live model, then judge claim support per finding and audit a sample by hand ([evaluation](evaluation.md#the-ai-answer-path)) |
 | ISS-05 | No demo a reader can open | Closed 2026-12-18 by the static demo ([DEC-12](decisions.md#dec-12)) | — |
 | ISS-09 | No CI job loads the on-device runtime | Open | Browser-capable CI job ([PM-2](postmortems.md#pm-2)). `scripts/eval-dense.mjs` already drives it in headless Chrome; CI doesn't run it |
-| ISS-12 | On real reviews the theme rules catch 22% of labelled complaints across six comparable themes, name the wrong top complaint, and the answer is still marked `supported` | Open | Stop marking low-coverage rankings `supported`, then fix the rules or replace them with a classifier, tested on a new app ([evaluation](evaluation.md#theme-rules-on-real-reviews), [Gate 2](delivery.md#launch-plan)) |
+| ISS-12 | On real reviews the theme rules caught 22% of labelled complaints across six comparable themes, named the wrong top complaint, and the answer was still marked `supported` | **Partly fixed** 2026-12-19. The label is fixed ([PM-5](postmortems.md#pm-5)). The rules were rewritten and failed their first test: 65% caught, 66% correct, bar 70% | Don't tune the keyword rules further: gains had stopped. Use the second attempt on a different method, once it clears the bar in rehearsal ([evaluation](evaluation.md#the-rewritten-rules-on-an-unseen-app), [Gate 2](delivery.md#launch-plan)) |
 | ISS-11 | The CI retrieval gate runs on the 24-review fixture, not on real reviews | Open | Move the regression gate to the app-reviews corpus. Needs the 13 MB dataset in CI, fetched and hash-checked by `scripts/eval-fetch.mjs` |
 
 Closed 2026-12-18: ISS-10 (basic mode labelled word-overlap evidence `supported`; fixed by

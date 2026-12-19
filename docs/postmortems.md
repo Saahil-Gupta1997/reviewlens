@@ -1,6 +1,6 @@
 # Postmortems
 
-Four defects, two root causes. Three of the four showed confidence the code had not earned.
+Five defects, two root causes. Four of the five showed confidence the code had not earned.
 The other was a code path no test executed.
 
 | # | Defect | Severity | Root cause | State |
@@ -9,6 +9,7 @@ The other was a code path no test executed.
 | [PM-2](#pm-2) | On-device model could not load in any browser; reported as a network problem | Critical (feature-level) | The feature was never executed, and the error handler guessed a cause | Fixed; feature then measured and cut |
 | [PM-3](#pm-3) | AI answers labelled "supported" when only the quote was checked | Medium | Same as PM-1, in the generation path | Fixed, regression-tested |
 | [PM-4](#pm-4) | Basic mode labelled off-topic word matches "supported" | High | Same as PM-1, hidden by a test set written in the product's own vocabulary | Fixed, regression-tested |
+| [PM-5](#pm-5) | Complaint ranking labelled "supported" while missing most complaints | High | Same as PM-1: the counting was checked, the thing being counted was not | Label fixed, regression-tested; accuracy still below its bar |
 
 ---
 
@@ -146,3 +147,29 @@ previous engine.
 now run on real reviews as well: `scripts/eval-lexical.mjs` records every answer's status on
 the real corpus, before and after each change.
 
+<a id="pm-5"></a>
+## PM-5: Complaint ranking labelled "supported" while missing most complaints
+
+**Impact.** On 1,560 real reviews the app named crashes as the top complaint, marked "Evidence
+available". By the labels it was syncing, with nearly twice as many. The rules behind the ranking had
+caught 22% of the complaints. The product has no users yet, but this is its main answer.
+
+**Detection.** Writing the [product brief](product-brief.md) on 2026-12-19 raised the question of what
+the product is worth, and nobody had measured the rules that produce every complaint count.
+
+**Root cause.** PM-1's again. The arithmetic was exact and tested, so the answer counted as verified.
+What it counted had never been checked. The demo hid this, because its fictional reviews use the
+rules' own words.
+
+**The first fix was wrong too.** It kept the top label when the rules found a complaint in at least
+70% of low-rated reviews. That measures whether the rules find something, not whether they are right.
+On the test app they found something in 95% of low-rated reviews and a third of their flags were
+wrong, so the label would have come back.
+
+**Fix.** Theme-based answers, including comparisons that list theme changes, stay `limited` until the rules pass on an app they've never seen
+([DEC-15](decisions.md#dec-15)). Regression tests: _theme counts and rankings stay 'limited' until the
+rules pass on an unseen app (ISS-12)_ and _the accuracy shown to users is the measured accuracy of
+these exact rules_.
+
+**Carried forward.** A label must rest on a measurement of the thing it describes. A convenient signal
+that moves with it isn't enough.

@@ -491,7 +491,6 @@ test("'supported' is only ever set by a path that computed or matched its result
     "How many reviews are there?",
     "What percentage are two-star?",
     "What is the average rating?",
-    "Compare version 1.0 vs 2.0",
   ]) {
     const a = answerQuestion(rows, q);
     assert.equal(a.status, "supported", q);
@@ -612,6 +611,18 @@ test("theme counts and rankings stay 'limited' until the rules pass on an unseen
     "What are the most common complaints?",
   );
   assert.match(unrated.notes[0], /recognise a topic in only 25%/);
+  // A comparison that lists theme changes is limited; one with only ratings isn't.
+  const versions = (explained) =>
+    dataset(explained).map((r, i) => ({
+      ...r,
+      version: i % 2 ? "2.0" : "1.0",
+    }));
+  const withThemes = answerQuestion(versions(5), "Compare version 1.0 vs 2.0");
+  assert.ok(withThemes.findings.length);
+  assert.equal(withThemes.status, "limited");
+  const ratingsOnly = answerQuestion(versions(0), "Compare version 1.0 vs 2.0");
+  assert.equal(ratingsOnly.findings.length, 0);
+  assert.equal(ratingsOnly.status, "supported");
   // Rating arithmetic doesn't depend on the theme rules, so it keeps the top label.
   for (const question of [
     "What percentage are one-star?",

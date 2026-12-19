@@ -22,6 +22,7 @@ Status: **Active** · **Superseded** · **Answered**
 | [DEC-12](#dec-12) | Publish the demo as a static, client-side build | 2026-12-18 | Active | Two-way |
 | [DEC-13](#dec-13) | Keep on-device retrieval closed: the blocker is indexing cost, not quality | 2026-12-18 | Active | Two-way |
 | [DEC-14](#dec-14) | Replace keyword retrieval with BM25; word overlap alone is never "supported" | 2026-12-18 | Active | Two-way |
+| [DEC-15](#dec-15) | Ship the rewritten theme rules, and mark every complaint count "limited" until they pass on an unseen app | 2026-12-19 | Active | Two-way |
 
 Dates before 2026-09-11 predate the repository: the build happened in a sandbox without
 version control and was exported as one commit (see the README).
@@ -250,3 +251,33 @@ test; for example BM25 with the taxonomy's synonyms as query expansion, which wo
 the demo case. A relevance check calibrated on labelled data could earn `supported` for
 free-text questions.
 
+<a id="dec-15"></a>
+## DEC-15: Ship the rewritten theme rules, and mark every complaint count "limited"
+
+The theme rules caught 22% of complaints on real reviews, named the wrong top complaint, and still
+got the top label ([ISS-12](risks.md#issues)). They were rewritten and tested once on an unseen app,
+against a bar set first. They missed it: 65% of complaints caught and 66% of flags correct, against
+70% for both ([evaluation](evaluation.md#the-rewritten-rules-on-an-unseen-app)).
+
+- **The new rules ship.** The old ones caught 7% of complaints on the same app.
+- **Anything built on themes is always `limited`:** complaint counts, rankings, review evidence, and
+  version or region comparisons that list theme changes. The measured accuracy is shown beside them. A test ties those numbers to the exact rules that were measured, so changing
+  a rule without re-testing it fails CI.
+- **The bar stays at 70%.** Lowering it after a narrow miss would make it decoration.
+- **The second attempt is held.** Four rehearsals showed the gains had stopped. Passing on a second
+  app with the same approach would probably be luck.
+
+**Rejected: let each dataset earn the label.** The first fix did this, using the share of low-rated
+reviews in which the rules find a complaint. It would have passed the app that the rules failed on.
+
+**Cost.**
+
+- With basic analysis, only calculations on ratings and review counts can now be `supported`. On the
+  study's 74 questions that is 14 answers down to 0, because none of them asks about ratings.
+- Datasets imported earlier keep their old themes until they are imported again.
+- Known mistakes found after the freeze, such as reading "never lets me down" as a complaint, wait for
+  the next tested version.
+
+**Would reverse it.** Passing [Gate 2](delivery.md#launch-plan) on a new app. The likeliest route is a
+language model that tags themes at import while code still does all the counting. If the second
+attempt fails too, the plan removes the ranking.

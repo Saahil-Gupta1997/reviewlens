@@ -442,9 +442,13 @@ export function answerQuestion(
     a.notes.push(
       "Review differences are observational. They do not prove that a release caused a change.",
     );
-    // The headline is a rating difference, which doesn't depend on the theme rules.
-    if (!fit.ok && a.findings.length) a.notes.unshift(fit.note);
+    // The rating difference is exact, but the theme changes listed under it are only as good as
+    // the theme rules, and one label covers the whole answer.
     a.status = "supported";
+    if (!fit.ok && a.findings.length) {
+      a.status = "limited";
+      a.notes.unshift(fit.note);
+    }
     return a;
   }
   const numeric =
