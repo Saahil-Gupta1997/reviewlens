@@ -68,20 +68,20 @@
     "pass": false
   },
   "after": {
-    "caught": 0.764,
+    "caught": 0.78,
     "caughtCI": [
-      0.71,
-      0.815
+      0.728,
+      0.83
     ],
-    "correct": 0.725,
+    "correct": 0.712,
     "correctCI": [
-      0.675,
-      0.775
+      0.664,
+      0.761
     ],
     "complaints": {
       "labelled": 314,
-      "flagged": 331,
-      "both": 240
+      "flagged": 344,
+      "both": 245
     },
     "topByLabels": [
       [
@@ -108,15 +108,15 @@
     "topByRules": [
       [
         "reliability",
-        113
+        114
       ],
       [
         "features",
-        43
+        45
       ],
       [
         "compatibility",
-        34
+        33
       ],
       [
         "connectivity",
@@ -136,26 +136,26 @@
     {
       "theme": "reliability",
       "labelled": 101,
-      "flagged": 113,
+      "flagged": 114,
       "both": 89,
       "caught": 0.881,
-      "correct": 0.788
+      "correct": 0.781
     },
     {
       "theme": "features",
       "labelled": 43,
-      "flagged": 43,
+      "flagged": 45,
       "both": 28,
       "caught": 0.651,
-      "correct": 0.651
+      "correct": 0.622
     },
     {
       "theme": "compatibility",
       "labelled": 30,
-      "flagged": 34,
+      "flagged": 33,
       "both": 27,
       "caught": 0.9,
-      "correct": 0.794
+      "correct": 0.818
     },
     {
       "theme": "connectivity",
@@ -168,10 +168,10 @@
     {
       "theme": "design",
       "labelled": 21,
-      "flagged": 10,
-      "both": 9,
-      "caught": 0.429,
-      "correct": 0.9
+      "flagged": 18,
+      "both": 14,
+      "caught": 0.667,
+      "correct": 0.778
     },
     {
       "theme": "updates",
@@ -192,10 +192,10 @@
     {
       "theme": "content",
       "labelled": 10,
-      "flagged": 5,
+      "flagged": 7,
       "both": 2,
       "caught": 0.2,
-      "correct": 0.4
+      "correct": 0.286
     },
     {
       "theme": "notifications",
@@ -224,10 +224,10 @@
     {
       "theme": "data",
       "labelled": 6,
-      "flagged": 7,
+      "flagged": 8,
       "both": 5,
       "caught": 0.833,
-      "correct": 0.714
+      "correct": 0.625
     },
     {
       "theme": "login",

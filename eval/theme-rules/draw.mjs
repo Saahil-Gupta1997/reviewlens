@@ -1,7 +1,7 @@
 // Draws the test app for the theme-rule study by the rule in PREREGISTRATION.md.
 // Prints and stores names and counts only. No review text is read into view.
 //   node eval/theme-rules/draw.mjs first|second <freeze commit>
-//   node eval/theme-rules/draw.mjs rehearsal|rehearsal2   three more development apps, too small for the test
+//   node eval/theme-rules/draw.mjs rehearsal[2,3…]   three more development apps, too small for the test
 // The seed is the first 8 hex digits of the freeze commit, so nobody can know the app while the
 // rules are being written, and anyone can repeat the draw.
 import { execFileSync } from "node:child_process";
@@ -10,9 +10,9 @@ import { asyncBufferFromFile, parquetReadObjects } from "hyparquet";
 import { rng } from "../../scripts/eval-lib/study.mjs";
 
 const [attempt, commit] = process.argv.slice(2);
-const isRehearsal = ["rehearsal", "rehearsal2"].includes(attempt);
+const isRehearsal = /^rehearsal\d?$/.test(attempt ?? "");
 if (!isRehearsal && (!["first", "second"].includes(attempt) || !commit))
-  throw new Error("Usage: draw.mjs rehearsal|rehearsal2 | first|second <freeze commit>");
+  throw new Error("Usage: draw.mjs rehearsal[2,3…] | first|second <freeze commit>");
 const draw = JSON.parse(await readFile("eval/theme-rules/draw.json", "utf8"));
 // Not apps a person opens to do a task: system services, root tools, lock screens, widgets,
 // wallpapers, emulators and games. K-9 Mail is the development app.
@@ -52,8 +52,9 @@ for (const r of rows) {
 const used = [
   ...draw.development,
   ...draw.withdrawn,
-  ...(draw.rehearsal ?? []),
-  ...(draw.rehearsal2 ?? []),
+  ...Object.keys(draw)
+    .filter((k) => k.startsWith("rehearsal"))
+    .flatMap((k) => draw[k]),
   ...Object.values(draw.tests).map((t) => t.app),
 ];
 const eligible = [...apps]

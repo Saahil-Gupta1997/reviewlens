@@ -18,6 +18,8 @@ export type Theme = {
   gripe?: RegExp;
   /** A negative word nearby isn't a complaint about this theme; only a gripe is. */
   gripeOnly?: boolean;
+  /** False where asking for one ("needs an update") isn't a complaint about the theme itself. */
+  requests?: boolean;
   /** Names a circumstance ("after the update", "on my tablet"), so the complaint is often in the
    *  rest of the sentence or the next one. */
   context?: boolean;
@@ -33,6 +35,12 @@ const ACT =
 /** "doesn't <verb>": the app failing at something, bar verbs about the user, wants or options. */
 const DOESNT =
   "(?:doesn't|does not|won't|will not|isn't|is not|aren't|are not)(?: (?:even|always|properly|really|ever|actually))* (?!(?:have|need|require|support|allow|offer|provide|include|know|think|like|want|mind|matter|care|understand|cost|disappoint|regret|bother|hurt|take|make|look|mean|seem|feel|believe|use|being|going|nothing|anything|having|lacking|missing|asking|amazing|charging)\\b)(?:[a-z]+ing|(?<=(?:n't|not) (?:(?:even|always|properly|really|ever|actually) )*)(?<!(?:is|are)(?:n't| not) )[a-z]+)";
+
+/** "not switching", "keeps reverting", "never turns on", "unable to register". */
+const NOT_DOING =
+  "(?:not (?!going|being|having|trying|asking|saying|using|looking|lacking|wanting|knowing|complaining|disappoint|only|everything|anything|nothing|interest|surpris|bother)[a-z]+ing|keeps (?!getting better|improving|working|adding|going|updating|me |it |my )[a-z]+ing|never (?:works?|turns?|loads?|opens?|connects?|updates?|remembers?|shows?|finds?|lets?|gets?)|unable to (?!say|fault|live)[a-z]+)";
+const ANDROID =
+  "(?:lollipop|mar?sh?mallow|nougat|kit ?kat|jelly ?bean|oreo|android|[4-8]\\.\\d)";
 
 export const TAXONOMY: Theme[] = [
   {
@@ -168,6 +176,10 @@ export const TAXONOMY: Theme[] = [
       `${CANT}(?: (?:even|always|properly|really|ever|let me|be able to|seem to|to))*(?: \\w+)? ${ACT}`,
       "used to work",
       DOESNT,
+      NOT_DOING,
+      "only works",
+      "no (?:go|luck)",
+      "(?:shows?|appears?|displays?|sends?|show up)(?: \\w+)? (?:twice|double|duplicate\\w*)",
       "fc'?s",
       "ignores",
       "(?:is|are|link is|links are) dead",
@@ -196,7 +208,10 @@ export const TAXONOMY: Theme[] = [
       "network",
     ],
     mention: re(
-      "wi-?fi",
+      "wi[- ]?fi",
+      "mobile ?data",
+      "refresh\\w*",
+      "(?:not|n't|never|won't) (?:\\w+ )?updat(?:e|ing)",
       "bluetooth",
       "(?:re)?connect(?:s|ed|ing|ion|ions|ivity)?",
       "internet",
@@ -230,9 +245,10 @@ export const TAXONOMY: Theme[] = [
     label: "Updates & new versions",
     terms: ["update", "updates", "new version", "upgrade"],
     context: true,
+    requests: false,
     mention: re(
-      "updat(?:e|ed|es|ing)",
-      "upgrad(?:e|ed|es|ing)",
+      `(?<!(?:not|n't|to|${ANDROID}|phone|event|os|system) )updat(?:e|ed|es|ing)(?! ?:|(?: \\w+){0,3} ${ANDROID}| my (?:phone|device|tablet))`,
+      `(?<!(?:${ANDROID}|phone|os|system) )upgrad(?:e|ed|es|ing)(?! (?:my |to a |to an )?(?:phone|device|tablet)|(?: \\w+){0,3} ${ANDROID})`,
       "(?:new|newer|newest|latest|last|recent|current|previous|old|older) (?:version|release|build|change)s?",
       "v ?\\d+\\.[\\dx.]+",
       "(?:this|prior|earlier) version",
@@ -301,6 +317,8 @@ export const TAXONOMY: Theme[] = [
       "where (?:is|are|do|can|did)",
       "not (?:very |so |at all |that )?(?:intuitive|user[ -]?friendly|easy|clear|obvious)",
       "fussy",
+      "bewilder\\w*",
+      "(?:don't|do not|didn't) get it",
       "fiddly",
       "tedious",
       "(?:where|what) (?:is|are|do i)(?: \\w+){0,3} (?:button|menu|setting|option)s?",
@@ -319,13 +337,15 @@ export const TAXONOMY: Theme[] = [
       "(?:dark|night|black|light) (?:mode|theme)",
       "themes?",
       "fonts?",
-      "icons?",
+      "(?:the|an?|app|new|old|your|its) icon",
       "logo",
+      "background",
+      "transparen\\w+",
+      "stretched",
       "colou?rs?",
       "ugly",
       "hideous",
       "beautiful\\w*",
-      "pretty",
       "sleek",
       "elegant",
       "(?:new|updated|fresh|dated|better|old) looks?",
@@ -335,7 +355,6 @@ export const TAXONOMY: Theme[] = [
       "screen rotation",
       "auto ?rotate",
     ),
-    gripeOnly: true,
     gripe: re(
       "ugly",
       "hideous",
@@ -354,6 +373,8 @@ export const TAXONOMY: Theme[] = [
       "auto ?rotate",
       "cropping",
       "white ?space",
+      "(?:hard|difficult|impossible) to read",
+      "(?:whole|entire|half the|too much) (?:screen|space)",
       "empty space",
     ),
   },
@@ -396,6 +417,10 @@ export const TAXONOMY: Theme[] = [
       "if (?:only|they (?:add|would)|you (?:add|could|would|can))",
       "still no",
       "not supporting",
+      "needs? (?:to (?:include|have|add|be able)|different|tighter|better|an? \\w+ (?:option|button|mode|feature))",
+      "(?:\\w+) integration",
+      "(?:cannot|can't|can not|unable to) (?:alter|change|customi[sz]e|edit|choose|select|sort|filter|resize|move)",
+      "any way",
       "(?:still |only thing |things? |features? )missing",
       "(?:is|are|it's) missing",
       "missing (?:features?|icons|functions?|options?)",
@@ -444,11 +469,13 @@ export const TAXONOMY: Theme[] = [
       "lenovo",
       "asus",
       "(?:s[3-8]|note ?\\d)(?: edge| plus)?",
-      "android (?:[4-8](?:\\.\\d)*|kit ?kat|lollipop|marshmallow|nougat|wear|tv)",
+      "android (?:[4-8](?:\\.\\d)*|wear|tv|os)",
+      "(?:v|version|os|running|on|with)\\.? ?[4-8]\\.\\d(?:\\.\\d)*",
       "kit ?kat",
       "lollipop",
-      "marshmallow",
+      "mar?sh?mallow",
       "nougat",
+      "dual sim",
       "tablets?",
       "(?:external )?sd ?cards?",
       "chromecast",
@@ -457,7 +484,7 @@ export const TAXONOMY: Theme[] = [
       "cyanogen\\w*",
       "(?:custom )?roms?",
       "(?:ios|iphone|ipad|windows|mac|linux|pc|desktop) (?:version|app|client|support)",
-      "(?:on|for|with) (?:my|the|a|any|new|this)(?: \\w+)? (?:phone|device|tablet|droid)",
+      "(?:on|for|with) (?:my|any|this|the) (?:new |old |other |previous |current )?(?:phone|device|droid)",
       "new (?:phone|device|tablet)",
       "(?:latest|newest|new) android",
       "(?:android )?wear",
@@ -472,6 +499,7 @@ export const TAXONOMY: Theme[] = [
       "data loss",
       "corrupt\\w*",
       "(?:disappear|vanish)\\w*",
+      "(?:deletes|erases) (?:my|all|the|text|every\\w*)",
     ),
     gripe: re(
       "(?:lost|loses?|losing|erase[sd]?|wipe[sd]|deletes|remove) (?:\\w+ ){0,2}(?:data|files?|settings|accounts?|keys|codes?|photos?|messages?|history|books?|drafts?|everything)",
@@ -498,6 +526,10 @@ export const TAXONOMY: Theme[] = [
       "coverage",
       "translations?",
       "results?",
+      "guides?",
+      "instructions?",
+      "tutorials?",
+      "manuals?",
     ),
     gripe: re(
       "bias(?:ed)?",
@@ -511,6 +543,9 @@ export const TAXONOMY: Theme[] = [
       "(?:limited|poor|small) (?:selection|choice|amount|variety|content|collection)",
       "(?:isn't|not) (?:\\w+ )?(?:accurate|correct|right)",
       "seems? (?:off|inaccurate|incorrect)",
+      "no (?:\\w+ )?(?:results?|instructions?|information|info|manuals?|guides?|content|articles?)",
+      "more (?:\\w+ )?(?:tutorials?|articles?|content|stories|guides?|instructions?)",
+      "(?:missing|lacks?|lacking) (?:\\w+ )?(?:info\\w*|content|articles?|guides?|instructions?)",
     ),
   },
   {
@@ -612,15 +647,20 @@ export const TAXONOMY: Theme[] = [
       "help ?desk",
       "(?:no|never|any|quick|fast)(?: \\w+)? (?:reply|response|replies|responses|answer)",
       "nobody (?:replies|responds|answers)",
-      "abandon(?:ed|ware)",
+      "abandon\\w*",
       "unanswered",
+      "unresponsive",
       "dev(?:eloper)?s?(?: \\w+){0,3} (?:respon\\w+|repl\\w+|listen\\w*|ignor\\w+|care|given up|gave up|abandon\\w+)",
     ),
     gripe: re(
       "(?:no|never)(?: \\w+)? (?:reply|response|replies|responses|answer)",
       "nobody (?:replies|responds|answers)",
-      "abandon(?:ed|ware)",
+      "(?:is|looks?|seems?|been|was)(?: \\w+){0,2} abandon\\w*",
       "unanswered",
+      "unresponsive",
+      "not (?:reply|respond|answer)ing",
+      "(?:can't|cannot|never|didn't|couldn't) get (?:any )?(?:support|help|answer|reply|response)",
+      "reported(?: \\w+){0,8} (?:isn't|not) fixed",
       "(?:emailed|contacted|wrote|written|reported)(?: \\w+){0,6} (?:no|never|nothing|not|still|ignored)",
       "(?:can't|cannot|no way to|unable to) (?:contact|reach|report)",
       "waiting for (?:a |an |the )?(?:fix|update|reply|response)",
@@ -776,14 +816,16 @@ const count = (text: string, words: RegExp, negated: (hit: boolean) => void) => 
 };
 const REQUEST =
   /\b(?:needs? (?:to (?:be|fix|improve|add|have|work|get)|an?|more|better|some|work|improve\w*|material)|could (?:be|use|have|look)|should|would (?:be (?:nice|great|good|better)|like|love)|wish|please|pls|plz|hope\w*|used to|anymore|any more|instead of|only (?:issue|problem|complaint|thing|downside|request))\b/;
-function sentimentOf(x: string): Sentiment {
+const FAILING = new RegExp(`(?:${DOESNT}|${NOT_DOING})`);
+function sentimentOf(x: string, requests = true): Sentiment {
   let neg = 0,
     pos = 0;
   count(x, NEGATIVE, (negated) => (negated ? pos++ : neg++));
   count(x, POSITIVE, (negated) => (negated ? neg++ : pos++));
   if (!NOT_A_FAILURE.test(x) && FAILURE.test(x)) neg += 2;
+  else if (!NOT_A_FAILURE.test(x) && FAILING.test(x)) neg++;
   if (EXCESS.test(x)) neg++;
-  if (REQUEST.test(x)) neg++;
+  if (requests && REQUEST.test(x)) neg++;
   return neg > 0 && neg >= pos
     ? "negative"
     : pos > neg
@@ -828,11 +870,12 @@ export function classifyAspects(
       for (const m of plain.matchAll(theme.mention)) {
         let sentiment = sentimentOf(
           around(plain, m.index, m.index + m[0].length),
+          theme.requests,
         );
         if (theme.gripeOnly && sentiment === "negative") sentiment = "neutral";
         if (theme.context && sentiment === "neutral") {
           const next = clauses[i + 1]?.plain ?? "";
-          if (sentimentOf(plain) === "negative" || sentimentOf(next) === "negative")
+          if (sentimentOf(plain, theme.requests) === "negative" || sentimentOf(next, theme.requests) === "negative")
             sentiment = "negative";
         }
         found.push({ sentiment, evidence: original });

@@ -68,20 +68,20 @@
     "pass": false
   },
   "after": {
-    "caught": 0.789,
+    "caught": 0.822,
     "caughtCI": [
-      0.723,
-      0.854
+      0.758,
+      0.885
     ],
-    "correct": 0.769,
+    "correct": 0.767,
     "correctCI": [
-      0.695,
+      0.69,
       0.843
     ],
     "complaints": {
       "labelled": 152,
-      "flagged": 156,
-      "both": 120
+      "flagged": 163,
+      "both": 125
     },
     "topByLabels": [
       [
@@ -108,27 +108,27 @@
     "topByRules": [
       [
         "features",
-        56
+        57
       ],
       [
         "reliability",
         31
       ],
       [
-        "updates",
-        17
-      ],
-      [
         "connectivity",
-        12
+        13
       ],
       [
-        "usability",
-        12
+        "design",
+        13
+      ],
+      [
+        "updates",
+        13
       ]
     ],
     "topComplaintOk": true,
-    "coverage": 0.798,
+    "coverage": 0.747,
     "lowRatedExplained": 0.906,
     "pass": true
   },
@@ -136,10 +136,10 @@
     {
       "theme": "features",
       "labelled": 53,
-      "flagged": 56,
+      "flagged": 57,
       "both": 48,
       "caught": 0.906,
-      "correct": 0.857
+      "correct": 0.842
     },
     {
       "theme": "reliability",
@@ -152,50 +152,50 @@
     {
       "theme": "usability",
       "labelled": 13,
-      "flagged": 12,
-      "both": 9,
-      "caught": 0.692,
-      "correct": 0.75
+      "flagged": 13,
+      "both": 10,
+      "caught": 0.769,
+      "correct": 0.769
     },
     {
       "theme": "compatibility",
       "labelled": 12,
-      "flagged": 9,
+      "flagged": 10,
       "both": 8,
       "caught": 0.667,
-      "correct": 0.889
+      "correct": 0.8
     },
     {
       "theme": "design",
       "labelled": 11,
-      "flagged": 8,
-      "both": 6,
-      "caught": 0.545,
-      "correct": 0.75
+      "flagged": 13,
+      "both": 9,
+      "caught": 0.818,
+      "correct": 0.692
     },
     {
       "theme": "connectivity",
       "labelled": 10,
-      "flagged": 12,
+      "flagged": 13,
       "both": 8,
       "caught": 0.8,
-      "correct": 0.667
+      "correct": 0.615
     },
     {
       "theme": "updates",
       "labelled": 10,
-      "flagged": 17,
+      "flagged": 13,
       "both": 10,
       "caught": 1,
-      "correct": 0.588
+      "correct": 0.769
     },
     {
       "theme": "content",
       "labelled": 9,
-      "flagged": 5,
+      "flagged": 6,
       "both": 5,
       "caught": 0.556,
-      "correct": 1
+      "correct": 0.833
     },
     {
       "theme": "data",
@@ -224,10 +224,10 @@
     {
       "theme": "support",
       "labelled": 1,
-      "flagged": 0,
-      "both": 0,
-      "caught": 0,
-      "correct": null
+      "flagged": 1,
+      "both": 1,
+      "caught": 1,
+      "correct": 1
     },
     {
       "theme": "export",

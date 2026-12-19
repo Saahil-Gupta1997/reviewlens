@@ -16,8 +16,8 @@ const TIE = 0.9; // the top complaint may be within 10% of the labels' largest
 const RESAMPLES = 10000;
 const set = process.argv[2];
 const show = process.argv.includes("--show");
-if (!["dev", "rehearsal", "rehearsal2", "first", "second"].includes(set))
-  throw new Error("Usage: score.mjs dev|rehearsal|first|second [--show]");
+if (!/^(dev|rehearsal\d?|first|second)$/.test(set ?? ""))
+  throw new Error("Usage: score.mjs dev|rehearsal[2,3…]|first|second [--show]");
 
 async function bundle(entry, out) {
   const outfile = path.resolve(out);
