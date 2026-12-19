@@ -65,7 +65,7 @@ answer path now has to earn `supported` explicitly.
   with CI: types, lint, automated tests, production build, rendered smoke test and a
   retrieval regression gate.
 - **Commitments:** the first plan had priorities but no dates. Work that needed only a laptop was
-  finished the same day; work that needed another person or a public release took 97 days or is
+  finished the same day; work that needed another person or a public release took 97 days or more, or is
   still open ([record](delivery.md#what-was-committed-and-what-was-delivered)).
 - **QA:** two rounds, 21 defects and then a 50-item adversarial report: denominators, query
   parsing, negation, CSV edge cases, scoping, security headers. All were closed with
