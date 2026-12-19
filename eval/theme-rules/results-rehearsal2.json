@@ -68,20 +68,20 @@
     "pass": false
   },
   "after": {
-    "caught": 0.804,
+    "caught": 0.81,
     "caughtCI": [
-      0.734,
-      0.868
+      0.74,
+      0.874
     ],
-    "correct": 0.76,
+    "correct": 0.74,
     "correctCI": [
-      0.701,
-      0.818
+      0.674,
+      0.8
     ],
     "complaints": {
       "labelled": 158,
-      "flagged": 167,
-      "both": 127
+      "flagged": 173,
+      "both": 128
     },
     "topByLabels": [
       [
@@ -108,14 +108,14 @@
     "topByRules": [
       [
         "reliability",
-        53
-      ],
-      [
-        "compatibility",
-        27
+        58
       ],
       [
         "features",
+        28
+      ],
+      [
+        "compatibility",
         27
       ],
       [
@@ -128,18 +128,18 @@
       ]
     ],
     "topComplaintOk": true,
-    "coverage": 0.77,
-    "lowRatedExplained": 0.902,
+    "coverage": 0.781,
+    "lowRatedExplained": 0.927,
     "pass": true
   },
   "themesAfter": [
     {
       "theme": "reliability",
       "labelled": 51,
-      "flagged": 53,
+      "flagged": 58,
       "both": 45,
       "caught": 0.882,
-      "correct": 0.849
+      "correct": 0.776
     },
     {
       "theme": "compatibility",
@@ -152,10 +152,10 @@
     {
       "theme": "features",
       "labelled": 23,
-      "flagged": 27,
-      "both": 20,
-      "caught": 0.87,
-      "correct": 0.741
+      "flagged": 28,
+      "both": 21,
+      "caught": 0.913,
+      "correct": 0.75
     },
     {
       "theme": "connectivity",

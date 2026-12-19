@@ -68,20 +68,20 @@
     "pass": false
   },
   "after": {
-    "caught": 0.78,
+    "caught": 0.783,
     "caughtCI": [
-      0.728,
-      0.83
+      0.731,
+      0.833
     ],
-    "correct": 0.712,
+    "correct": 0.711,
     "correctCI": [
       0.664,
-      0.761
+      0.758
     ],
     "complaints": {
       "labelled": 314,
-      "flagged": 344,
-      "both": 245
+      "flagged": 346,
+      "both": 246
     },
     "topByLabels": [
       [
@@ -108,11 +108,11 @@
     "topByRules": [
       [
         "reliability",
-        114
+        117
       ],
       [
         "features",
-        45
+        49
       ],
       [
         "compatibility",
@@ -128,26 +128,26 @@
       ]
     ],
     "topComplaintOk": true,
-    "coverage": 0.814,
-    "lowRatedExplained": 0.929,
+    "coverage": 0.82,
+    "lowRatedExplained": 0.938,
     "pass": true
   },
   "themesAfter": [
     {
       "theme": "reliability",
       "labelled": 101,
-      "flagged": 114,
-      "both": 89,
-      "caught": 0.881,
-      "correct": 0.781
+      "flagged": 117,
+      "both": 90,
+      "caught": 0.891,
+      "correct": 0.769
     },
     {
       "theme": "features",
       "labelled": 43,
-      "flagged": 45,
+      "flagged": 49,
       "both": 28,
       "caught": 0.651,
-      "correct": 0.622
+      "correct": 0.571
     },
     {
       "theme": "compatibility",
@@ -168,10 +168,10 @@
     {
       "theme": "design",
       "labelled": 21,
-      "flagged": 18,
+      "flagged": 17,
       "both": 14,
       "caught": 0.667,
-      "correct": 0.778
+      "correct": 0.824
     },
     {
       "theme": "updates",
@@ -276,22 +276,6 @@
       "both": 0,
       "caught": 0,
       "correct": null
-    },
-    {
-      "theme": "ads",
-      "labelled": 0,
-      "flagged": 3,
-      "both": 0,
-      "caught": null,
-      "correct": 0
-    },
-    {
-      "theme": "delivery",
-      "labelled": 0,
-      "flagged": 1,
-      "both": 0,
-      "caught": null,
-      "correct": 0
     }
   ]
 }

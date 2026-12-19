@@ -34,11 +34,14 @@ const ACT =
 
 /** "doesn't <verb>": the app failing at something, bar verbs about the user, wants or options. */
 const DOESNT =
-  "(?:doesn't|does not|won't|will not|isn't|is not|aren't|are not)(?: (?:even|always|properly|really|ever|actually))* (?!(?:have|need|require|support|allow|offer|provide|include|know|think|like|want|mind|matter|care|understand|cost|disappoint|regret|bother|hurt|take|make|look|mean|seem|feel|believe|use|being|going|nothing|anything|having|lacking|missing|asking|amazing|charging)\\b)(?:[a-z]+ing|(?<=(?:n't|not) (?:(?:even|always|properly|really|ever|actually) )*)(?<!(?:is|are)(?:n't| not) )[a-z]+)";
+  "(?:doesn't|does not|won't|will not|isn't|is not|aren't|are not)(?: (?:even|always|properly|really|ever|actually))* (?!(?:have|need|require|support|allow|offer|provide|include|know|think|like|want|mind|matter|care|understand|cost|disappoint|regret|bother|hurt|take|make|look|mean|seem|feel|believe|use|being|going|nothing|anything|having|lacking|missing|asking|amazing|charging|drain|crash|freeze|lag|break|annoy|fail|waste|interfere|slow|hang|spam|track|bug|complicate|clutter|let|get)\\b)(?:[a-z]+ing|(?<=(?:n't|not) (?:(?:even|always|properly|really|ever|actually) )*)(?<!(?:is|are)(?:n't| not) )[a-z]+)";
 
 /** "not switching", "keeps reverting", "never turns on", "unable to register". */
 const NOT_DOING =
   "(?:not (?!going|being|having|trying|asking|saying|using|looking|lacking|wanting|knowing|complaining|disappoint|only|everything|anything|nothing|interest|surpris|bother)[a-z]+ing|keeps (?!getting better|improving|working|adding|going|updating|me |it |my )[a-z]+ing|never (?:works?|turns?|loads?|opens?|connects?|updates?|remembers?|shows?|finds?|lets?|gets?)|unable to (?!say|fault|live)[a-z]+)";
+/** "can't turn it off", "wouldn't let me type", "didn't go off". */
+const COULDNT =
+  "(?:(?:can't|cannot|can not|couldn't) (?:even |seem to |really )?(?!wait|live|beat|complain|fault|go wrong|say|believe|recommend|imagine|get enough|stress|express|thank|help but|stand|afford|remember|tell|understand|figure|be|do without|find|change|alter|customi|edit|choose|select|sort|filter|resize|move|contact|reach|report|see any|ask)[a-z]+|(?:won't|wouldn't|doesn't|does not|didn't|did not|not|never) (?:even )?let (?:me|you|us)(?! down)|(?<!\\bi )(?:didn't|did not|never did) (?!have|need|know|like|want|mind|think|crash|disappoint|expect|realize|realise|ask|get it|let)[a-z]+)";
 const ANDROID =
   "(?:lollipop|mar?sh?mallow|nougat|kit ?kat|jelly ?bean|oreo|android|[4-8]\\.\\d)";
 
@@ -113,6 +116,9 @@ export const TAXONOMY: Theme[] = [
       "fr(?:ee|o)z(?:e|es|en|ing)",
       "tak(?:es?|ing) (?:forever|ages|so long|too long|a long time|(?:like |about |over )?\\d+ (?:seconds|minutes|mins|secs))",
       "(?:long|huge) (?:delays?|wait)",
+      "(?:takes?|taking)(?: \\w+){0,4} (?:seconds|minutes|mins|secs) to",
+      "un-?optimi[sz]ed",
+      "delay to open",
       "hangs",
       "(?:not|isn't|less) (?:very |so |as )?(?:fast|responsive|smooth|quick)",
       "(?:poor|bad|declining|terrible) performance",
@@ -177,7 +183,13 @@ export const TAXONOMY: Theme[] = [
       "used to work",
       DOESNT,
       NOT_DOING,
-      "only works",
+      COULDNT,
+      "(?:only|barely|hardly|rarely|sometimes|half) works",
+      "refuses to",
+      "mess(?:es|ed|ing)? (?:\\w+ )?up",
+      "(?:randomly|suddenly|constantly|just|always) (?:clos\\w+|quits?|exits?|restarts?|shuts?)",
+      "(?:please|pls|plz|needs?|must|hope\\w*)(?: \\w+){0,4} fix(?:ed|ing|es)?",
+      "fix (?:this|it|that)",
       "no (?:go|luck)",
       "(?:shows?|appears?|displays?|sends?|show up)(?: \\w+)? (?:twice|double|duplicate\\w*)",
       "fc'?s",
@@ -247,7 +259,7 @@ export const TAXONOMY: Theme[] = [
     context: true,
     requests: false,
     mention: re(
-      `(?<!(?:not|n't|to|${ANDROID}|phone|event|os|system) )updat(?:e|ed|es|ing)(?! ?:|(?: \\w+){0,3} ${ANDROID}| my (?:phone|device|tablet))`,
+      `(?<!(?:not|n't|to|${ANDROID}|phone|event|os|system) )updat(?:e|ed|es|ing)(?! ?:| (?:the|my|this) (?:rating|review|stars?)|(?: \\w+){0,3} ${ANDROID}| my (?:phone|device|tablet))`,
       `(?<!(?:${ANDROID}|phone|os|system) )upgrad(?:e|ed|es|ing)(?! (?:my |to a |to an )?(?:phone|device|tablet)|(?: \\w+){0,3} ${ANDROID})`,
       "(?:new|newer|newest|latest|last|recent|current|previous|old|older) (?:version|release|build|change)s?",
       "v ?\\d+\\.[\\dx.]+",
@@ -339,8 +351,8 @@ export const TAXONOMY: Theme[] = [
       "fonts?",
       "(?:the|an?|app|new|old|your|its) icon",
       "logo",
-      "background",
-      "transparen\\w+",
+      "background colou?rs?",
+      "backgrounds",
       "stretched",
       "colou?rs?",
       "ugly",
@@ -359,7 +371,7 @@ export const TAXONOMY: Theme[] = [
       "ugly",
       "hideous",
       "(?:out)?dated (?:ui|look|design|interface)",
-      "looks? (?:bad|awful|dated|outdated|old|ugly)",
+      "looks? (?:\\w+ )?(?:bad|awful|dated|outdated|old|ugly|weird|out of date)",
       "(?:ui|gui|interface|design|look|layout|icon|logo|theme)(?: \\w+){0,3} (?:old|dated|outdated|bland|boring|poor|bad|awful|terrible|clunky|weak|moderni[sz]ed)",
       "(?:old|dated|outdated|bland|boring|poor|bad|awful|terrible|generic)(?: \\w+)? (?:ui|gui|interface|design|look|layout|icon|logo)",
       "(?:needs?|could use|lacks?|want|please)(?: \\w+){0,3} (?:material|design|redesign|makeover|facelift|dark (?:mode|theme)|night mode|new (?:icon|look|logo|ui))",
@@ -396,10 +408,19 @@ export const TAXONOMY: Theme[] = [
     gripeOnly: true,
     gripe: re(
       "(?:pleas\\w*|plz+|pls|kindly|just|hope (?:they|you))(?: \\w+)? (?:add|include|make|allow|give|let|provide|bring|implement|enable|put|support|consider|integrate)",
-      "(?:would|it'd|i'd)(?: \\w+){0,2} (?:like|love) (?:to (?!thank|recommend|say|give|know)|some|it|more|an?|the|if|having|being)",
-      "be (?:nice|great|good|cool|awesome|perfect|better) (?:if|to (?:have|see|be able)|with)",
+      "(?:would|it'd|i'd)(?: \\w+){0,2} (?:like|love) (?:to (?!thank|recommend|say|give|know|use|keep)\\w+|some|it if|more|an?|if|having)",
+      "be (?:even |so |very |really )?(?:nice|great|good|cool|awesome|perfect|better|handy) (?:if|to (?:have|see|be able)|with)",
+      "would be (?:so |very |really |even |pretty )?(?:cool|nice|handy|better|useful|helpful)",
+      "(?:if|where) (?:there (?:was|were|is)|it (?:has|had)|i can|you could)",
+      "(?:could|can|would) (?:you|u|we)(?: \\w+){0,2} (?:add|make|include|put|have|get)",
+      "missing (?:the|one|only|just|crucial|basic)",
+      "(?:barely|hardly) any",
+      "not (?:much|many|a lot of) (?:things|options|features|choices|to)",
+      "make (?:\\w+ ){1,5}(?:bigger|smaller|larger|thinner|easier)",
+      "(?:doesn't|does not|didn't|won't|will not|not|without) (?:\\w+ )?(?:support|accept|include)",
       "(?:would|it'd|i'd)(?: \\w+)? (?:be|like|love)(?: \\w+){0,3} (?:nice|great|good|better|helpful|useful|perfect|awesome|handy|if|to see|to have|option|ability)",
-      "wish(?! (?:it|this|they|you) (?:work|would work|did|was|were))",
+      "(?:any )?recommendation",
+      "wish(?:ed)?(?! (?:it|this|they|you) (?:work|would work|did|was|were))",
       "lack(?:s|ing)?(?! (?:of (?:security|info|information|support|respect|testing)|in the (?:design|ui|look)))",
       "missing(?: an?| the| some)? (?:feature|option|function\\w*|button|setting)s?",
       "no (?:option|ability|button|setting|support for|search|choice|\\w+ support)",
@@ -411,7 +432,7 @@ export const TAXONOMY: Theme[] = [
       "suggest(?:ion|ions)?",
       "(?:option|ability|way|setting) to (?:turn|disable|change|choose|select|set|opt|hide|remove|delete|add|control|sort|block)",
       "(?:doesn't|does not|didn't|can't|cannot) (?:support|allow|offer|provide|include)",
-      "(?:doesn't|does not) have (?:an?|any|the)(?! lot)",
+      "(?:doesn't|does not) have (?:an?|any|the)(?! (?:lot|ads?|adverts?|problem|issue|bug|single)s?)",
       "(?:add|adding|want|need)(?: \\w+){0,3} (?:feature|option|support|button|setting|mode)s?",
       "(?:let|allow) (?:me|us|users) (?:to )?(?:disable|choose|change|turn|select|set)",
       "if (?:only|they (?:add|would)|you (?:add|could|would|can))",
@@ -424,7 +445,7 @@ export const TAXONOMY: Theme[] = [
       "(?:still |only thing |things? |features? )missing",
       "(?:is|are|it's) missing",
       "missing (?:features?|icons|functions?|options?)",
-      "(?:needs?|could use)(?: \\w+)? (?:the|support|some|more)(?! (?:work|improvement|love|help))",
+      "(?:needs?|could use)(?: \\w+)? (?:the|support|some|more)(?! (?:\\w+ )?(?:work|improvement|love|help|bug|fix\\w*|polish))",
       "more \\w+(?: \\w+)? would",
       "would (?:make|totally|really make)",
       "as soon as (?:they|the|you|this)",
@@ -525,7 +546,6 @@ export const TAXONOMY: Theme[] = [
       "stories",
       "coverage",
       "translations?",
-      "results?",
       "guides?",
       "instructions?",
       "tutorials?",
@@ -566,7 +586,7 @@ export const TAXONOMY: Theme[] = [
     key: "ads",
     label: "Ads",
     terms: ["ads", "adverts", "advertising"],
-    mention: re("ads?", "advert\\w*", "commercials", "pop[ -]?ups?"),
+    mention: re("ads?", "advert\\w*", "commercials", "pop[ -]?ups", "pop[ -]?up ads?"),
     gripe: re(
       "(?:too many|full of|so many|more|constant|annoying|intrusive|stupid|these|all the|with|has) (?:\\w+ )?(?:ads|adverts|advertis\\w+|pop[ -]?ups)",
     ),
@@ -752,9 +772,9 @@ export const TAXONOMY: Theme[] = [
       "courier",
     ],
     mention: re(
-      "delivery",
+      "(?<!on )delivery",
       "shipping",
-      "packag(?:e|ing)",
+      "packaging",
       "arrived",
       "courier",
     ),
@@ -787,16 +807,16 @@ export const TAXONOMY: Theme[] = [
 ];
 
 const NEGATIVE =
-  /\b(fail\w*|broken?|breaks|crash\w*|slow\w*|lag\w*|fre?ez\w*|froze\w*|reject\w*|confus\w*|terribl\w*|awful\w*|horribl\w*|bad|badly|worse|worst|poor\w*|late|delay\w*|expensive|dirty|noisy|rude|unreliable|unhelpful|flimsy|disappoint\w*|drain\w*|overheat\w*|bug\w*|glitch\w*|error\w*|problem\w*|issue\w*|trouble\w*|difficult|hard(?![ -]?core)|stopped|stops|stuck|useless|unusable|disconnect\w*|annoy\w*|frustrat\w*|hate\w*|suck\w*|ugly|hideous|ghastly|dismal|missing|lost|losing|gone|disappear\w*|vanish\w*|garbage|crap\w*|rubbish|trash|ridiculous\w*|pain|nightmare|incorrect\w*|wrong\w*|invalid|uninstall\w*|unstable|lack\w*|impossible|unable|wast\w+|inconvenient|outdated|dated|bland|unfortunately|sadly|sucks|ruin\w*|destroy\w*|mess\w*|complain\w*|refus\w*|forc\w+|remov\w+|insecure|abandon\w*|spam\w*|hog\w*|irritat\w*|regret\w*|clumsy|weak|forever|worthless|pathetic|unacceptable|disaster|downside|constantly|keeps)\b/g;
+  /\b(fail\w*|broken?|breaks|crash\w*|slow\w*|lag\w*|fre?ez\w*|froze\w*|reject\w*|confus\w*|terribl\w*|awful\w*|horribl\w*|bad|badly|worse|worst|poor\w*|late|delay\w*|expensive|dirty|noisy|rude|unreliable|unhelpful|flimsy|disappoint\w*|drain\w*|overheat\w*|bug\w*|glitch\w*|error\w*|problem\w*|issue\w*|trouble\w*|difficult|hard(?![ -]?core)|stopped|stops|stuck|useless|unusable|disconnect\w*|annoy\w*|frustrat\w*|hate\w*|suck\w*|ugly|hideous|ghastly|dismal|missing|lost|losing|gone|disappear\w*|vanish\w*|garbage|crap\w*|rubbish|trash|ridiculous\w*|pain|nightmare|incorrect\w*|wrong\w*|invalid|uninstall\w*|unstable|lack\w*|impossible|unable|wast\w+|inconvenient|outdated|dated|bland|unfortunately|sadly|sucks|ruin\w*|destroy\w*|mess\w*|complain\w*|refus\w*|forc\w+|remov\w+|insecure|abandon\w*|spam\w*|hog\w*|irritat\w*|regret\w*|clumsy|weak|forever|worthless|pathetic|unacceptable|disaster|horrendous\w*|horrific|stupid|downside|constantly|keeps)\b/g;
 const POSITIVE =
   /\b(fast\w*|quick\w*|reliable|simpl\w+|smooth\w*|clear|eas\w+|intuitive|excellent|great\w*|good|love\w*|helpful|clean|quiet|affordable|sturdy|durable|perfect\w*|responsive|stable|fine|okay|works|working|best|awesome|amazing|fantastic|wonderful|nice\w*|brilliant|beautiful\w*|elegant|superb|like|enjoy\w*|useful|handy|secure|free|thank\w*|happy|impress\w*|favou?rite|better|improved|flawless\w*|unbiased|convenient)\b/g;
 const NEGATED =
-  /(?:\b(?:no|not|never|without|no longer|cannot|zero|hardly)|n't)\s+(?:\w+\s+){0,2}$/;
+  /(?:(?:\b(?:not|never|without|no longer|cannot|hardly)|n't)\s+(?:\w+\s+){0,2}|\b(?:no|zero)\s+(?:\w+\s+)?)$/;
 const FAILURE = new RegExp(
   `${CANT}\\s+(?:\\w+\\s+){0,2}?(?:work|load|open|connect|respond|arrive|save|play|sync|send|receive|show|find|see|log|sign|use|recogni[sz]e|detect|let|allow|support)\\w*`,
 );
 const NOT_A_FAILURE =
-  /n't (?:live without|beat|go wrong|complain|wait|recommend|get enough|find (?:a )?better)|no (?:problems?|issues?|complaints?|ads|bugs)|not only|nothing (?:bad|wrong)|hard to beat/;
+  /n't (?:live without|beat|go wrong|complain|wait|recommend|get enough|find (?:a )?better)|no (?:problems?|issues?|complaints?|ads|bugs)|not only|nothing (?:bad|wrong)|hard to beat|let'?s? (?:me|you|us) down/;
 const EXCESS =
   /\btoo (?:long|much|short|little|high|expensive|small|big|late|slow|many)\b|\bnot (?:work|load|connect|respond|arriv)/;
 
@@ -815,7 +835,7 @@ const count = (text: string, words: RegExp, negated: (hit: boolean) => void) => 
     negated(NEGATED.test(text.slice(Math.max(0, m.index - 32), m.index)));
 };
 const REQUEST =
-  /\b(?:needs? (?:to (?:be|fix|improve|add|have|work|get)|an?|more|better|some|work|improve\w*|material)|could (?:be|use|have|look)|should|would (?:be (?:nice|great|good|better)|like|love)|wish|please|pls|plz|hope\w*|used to|anymore|any more|instead of|only (?:issue|problem|complaint|thing|downside|request))\b/;
+  /\b(?:needs? (?:to (?:be|fix|improve|add|have|work|get)|an?|more|better|some|work|improve\w*|material)|could (?:be|use|have|look)|should|(?:could|can) (?:you|u)|would (?:be (?:nice|great|good|better|cool)|like|love)|wish|please|pls|plz|hope\w*|used to|anymore|any more|instead of|only (?:issue|problem|complaint|thing|downside|request))\b/;
 const FAILING = new RegExp(`(?:${DOESNT}|${NOT_DOING})`);
 function sentimentOf(x: string, requests = true): Sentiment {
   let neg = 0,

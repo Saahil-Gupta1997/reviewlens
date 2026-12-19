@@ -31,22 +31,24 @@ async function bundle(entry, out) {
   });
   return import(pathToFileURL(outfile).href);
 }
-await mkdir("work/eval/rules-before", { recursive: true });
+// One folder per set, so sets can be scored at the same time.
+const TMP = `work/eval/score-${set}`;
+await mkdir(`${TMP}/before`, { recursive: true });
 for (const f of ["intelligence.ts", "types.ts", "bm25.ts"])
   await writeFile(
-    `work/eval/rules-before/${f}`,
+    `${TMP}/before/${f}`,
     execFileSync("git", ["show", `${BEFORE}:lib/reviewlens/${f}`], {
       encoding: "utf8",
       maxBuffer: 1 << 26,
     }),
   );
 const before = await bundle(
-  "work/eval/rules-before/intelligence.ts",
-  "work/eval/rules-before.mjs",
+  `${TMP}/before/intelligence.ts`,
+  `${TMP}/before.mjs`,
 );
 const after = await bundle(
   "lib/reviewlens/intelligence.ts",
-  "work/eval/rules-after.mjs",
+  `${TMP}/after.mjs`,
 );
 
 const labels = new Map(

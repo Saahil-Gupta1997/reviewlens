@@ -68,20 +68,20 @@
     "pass": false
   },
   "after": {
-    "caught": 0.822,
+    "caught": 0.836,
     "caughtCI": [
-      0.758,
-      0.885
+      0.771,
+      0.897
     ],
-    "correct": 0.767,
+    "correct": 0.765,
     "correctCI": [
-      0.69,
-      0.843
+      0.689,
+      0.841
     ],
     "complaints": {
       "labelled": 152,
-      "flagged": 163,
-      "both": 125
+      "flagged": 166,
+      "both": 127
     },
     "topByLabels": [
       [
@@ -112,7 +112,7 @@
       ],
       [
         "reliability",
-        31
+        34
       ],
       [
         "connectivity",
@@ -137,17 +137,17 @@
       "theme": "features",
       "labelled": 53,
       "flagged": 57,
-      "both": 48,
-      "caught": 0.906,
-      "correct": 0.842
+      "both": 49,
+      "caught": 0.925,
+      "correct": 0.86
     },
     {
       "theme": "reliability",
       "labelled": 29,
-      "flagged": 31,
-      "both": 23,
-      "caught": 0.793,
-      "correct": 0.742
+      "flagged": 34,
+      "both": 24,
+      "caught": 0.828,
+      "correct": 0.706
     },
     {
       "theme": "usability",
