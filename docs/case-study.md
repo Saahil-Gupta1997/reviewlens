@@ -124,8 +124,8 @@ early documentation. Later clean-up and fixes were made with Claude. I set the p
 boundary, the cost constraint, the acceptance criteria, the first golden set and its labels, its
 release bars and the stopping rule. Claude designed and ran the 2026-12 study: its codebook,
 questions, release bar, labels and harness. I labelled the 100-review audit blind, approved
-replacing keyword search with BM25 and the stricter `supported` rule, and chose to leave the
-AI-answer run out. Claude also drafted the product brief, the delivery record and the launch plan,
+replacing keyword search with BM25 and the stricter `supported` rule, chose to leave the
+AI-answer run out, and chose to keep the complaint ranking marked "limited" after it missed its bar. Claude also drafted the product brief, the delivery record and the launch plan,
 ran the theme-rule check, rewrote the rules, and labelled and ran their test; its recommendations
 are proposals until I accept them. I found the rating defect by hand-checking a count, and I
 made the call to cut the headline feature. Every commit since 2026-09-11 is reviewable in the

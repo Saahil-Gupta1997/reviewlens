@@ -8,7 +8,7 @@ are far better, but missed their bar on the first of two attempts. No user has t
 | Area | Status | Why | Next step |
 | --- | --- | --- | --- |
 | Search | Green | BM25 shipped: +0.15 nDCG@10 over the old search on real reviews (95% CI +0.08 to +0.23) | None |
-| Complaint ranking | **Red** | 65% of complaints caught and 66% of flags correct on an unseen app; the bar is 70% for both. It no longer gets the top label ([DEC-15](decisions.md#dec-15)) | Decision 4 below |
+| Complaint ranking | **Red** | 65% of complaints caught and 66% of flags correct on an unseen app; the bar is 70% for both. It stays in the product, marked "limited" ([DEC-15](decisions.md#dec-15)) | Find a method that clears the bar in rehearsal, then use the last Gate 2 attempt |
 | AI mode | **Red** | The default model shuts down on 2027-01-14 ([RSK-09](risks.md#open-risks)); whether claims match their quotes is unmeasured ([ISS-04](risks.md#issues)) | Gate 1 |
 | Public demo | Amber | Built and tested; goes live when this work is merged and GitHub Pages is turned on | Gate 0 |
 | User evidence | **Red** | None | Gate 3 |
@@ -18,8 +18,8 @@ are far better, but missed their bar on the first of two attempts. No user has t
 1. Accept or change the [no-launch recommendation](product-brief.md).
 2. Confirm the launch plan's proposed dates.
 3. Choose who tests `gpt-6-luna` with a real key before 2027-01-07.
-4. Keep the complaint ranking, marked "limited", or remove it. Recommended: keep it, and hold the
-   second Gate 2 attempt until something other than keyword rules clears the bar in rehearsal.
+
+**Decided 2026-12-19:** keep the complaint ranking, marked "limited" ([DEC-15](decisions.md#dec-15)).
 
 ## What was committed and what was delivered
 

@@ -267,6 +267,9 @@ against a bar set first. They missed it: 65% of complaints caught and 66% of fla
 - **The second attempt is held.** Four rehearsals showed the gains had stopped. Passing on a second
   app with the same approach would probably be luck.
 
+**Who decided.** Claude recommended keeping the ranking with this label. Saahil Gupta chose that over
+removing it, on 2026-12-19, after seeing the failed result.
+
 **Rejected: let each dataset earn the label.** The first fix did this, using the share of low-rated
 reviews in which the rules find a complaint. It would have passed the app that the rules failed on.
 
