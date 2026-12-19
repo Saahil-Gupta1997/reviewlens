@@ -1,0 +1,53 @@
+{
+  "about": "Estimated provider cost, from the app-reviews corpus and the shipped prompt. No provider was called.",
+  "assumptions": {
+    "charsPerToken": 4,
+    "outputTokensPerQuestion": "1000 (the cap the app sends, so an upper bound on output)",
+    "questionsPerInvestigation": 20,
+    "readingWordsPerMinute": 238
+  },
+  "prices": {
+    "readOn": "2026-12-19",
+    "source": "https://developers.openai.com/api/docs/pricing",
+    "embedding": {
+      "model": "text-embedding-3-small",
+      "input": 0.02
+    },
+    "chat": {
+      "gpt-4.1-mini": {
+        "input": 0.4,
+        "output": 1.6
+      },
+      "gpt-6-luna": {
+        "input": 0.1,
+        "output": 0.5
+      }
+    }
+  },
+  "corpus": {
+    "reviews": 1560,
+    "characters": 253997,
+    "words": 45665
+  },
+  "indexFullDataset": {
+    "reviews": 2000,
+    "tokens": 81409,
+    "usd": 0.00163
+  },
+  "perQuestion": {
+    "questions": 72,
+    "meanInputTokens": 516,
+    "usd": {
+      "gpt-4.1-mini": 0.001806,
+      "gpt-6-luna": 0.000552
+    }
+  },
+  "investigationUsd": {
+    "gpt-4.1-mini": 0.0377,
+    "gpt-6-luna": 0.0127
+  },
+  "readingTheCorpusOnce": {
+    "hours": 3.2,
+    "hoursAt2000": 4.1
+  }
+}
