@@ -1,0 +1,29 @@
+{
+  "seed": 20261219,
+  "eligible": [
+    "com.danvelazco.fbwrapper",
+    "com.frostwire.android",
+    "com.google.android.apps.authenticator2",
+    "com.google.android.stardroid",
+    "com.google.zxing.client.android",
+    "com.ringdroid",
+    "com.tmarki.comicmaker",
+    "com.zegoggles.smssync",
+    "net.sourceforge.opencamera",
+    "org.geometerplus.zlibrary.ui.android",
+    "org.npr.android.news",
+    "org.telegram.messenger",
+    "org.torproject.android",
+    "org.wikipedia",
+    "org.wordpress.android"
+  ],
+  "firstTest": "org.telegram.messenger",
+  "secondTest": "com.frostwire.android",
+  "development": [
+    "com.fsck.k9",
+    "org.geometerplus.zlibrary.ui.android",
+    "com.ringdroid",
+    "com.google.android.apps.authenticator2",
+    "org.npr.android.news"
+  ]
+}
