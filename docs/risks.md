@@ -32,10 +32,10 @@ affected feature.
 | --- | --- | --- | --- | --- | --- |
 | RSK-03 | Keyword theme rules under-count complaints in unfamiliar domains, languages or sarcasm | 4 | 4 | **16** | Coverage shown with every ranking. The taxonomy is fixed and mixes software, hardware and hospitality terms; an LLM or embedding classifier evaluated against the rules is the obvious next candidate |
 | RSK-05 | Generated interpretations are faithful to quotes but wrong in claim | 3 | 4 | **12** | Opt-in, user-funded, labelled `interpreted`. Blocked from any quality claim until ISS-04 is closed |
-| RSK-06 | Evaluation labels and questions come from people who knew the codebook | 2 | 3 | 6 | Was 12 on the 24-review set. Now 1,560 real reviews and 73 questions with intervals, and a blind audit agrees at κ 0.86. Questions written by someone outside the project would retire the rest ([evaluation](evaluation.md#what-would-make-the-numbers-trustworthy)) |
+| RSK-06 | One model (Claude) wrote the evaluation's codebook, questions and labels | 2 | 3 | 6 | Was 12 on the 24-review set. Now 1,560 real reviews and 73 questions with intervals, and a blind audit agrees at κ 0.86. Questions written by someone outside the project would retire the rest ([evaluation](evaluation.md#what-would-make-the-numbers-trustworthy)) |
 | RSK-07 | Provider cost runs away | 2 | 4 | 8 | Controlled by RISK-08 |
 | RSK-08 | A reader can't try the product and judges it from the README | 3 | 3 | 9 | Static demo ([DEC-12](decisions.md#dec-12)); was 15 before it existed |
-| RSK-09 | The AI mode's default model, `gpt-4.1-mini`, is shut down by OpenAI on 2027-01-14; every AI answer that uses the default then fails | 5 | 3 | **15** | Change the default before 2027-01-14, to the model that wins the answer evaluation (`scripts/eval-answers.mjs`) against OpenAI's named replacement on the same evidence. Users can already override the model in settings. Basic analysis is unaffected |
+| RSK-09 | The AI mode's default model, `gpt-4.1-mini`, is shut down by OpenAI on 2027-01-14; every AI answer that uses the default then fails | 5 | 3 | **15** | **Open, with a deadline.** Change the default to OpenAI's named replacement, `gpt-6-luna`, before 2027-01-14. Make one live request first: AI mode sends `temperature: 0` and JSON mode, and neither has been tried on that model. The comparison run that would have informed the choice was left out of this round (2026-12-19). Users can already override the model in settings. Basic analysis is unaffected |
 
 ## Issues
 
@@ -43,7 +43,7 @@ affected feature.
 | --- | --- | --- | --- |
 | ISS-01 | Tenant isolation depends on an unauthenticated gateway header | Mitigated (fails closed), not fixed | Signed session or mTLS between gateway and Worker |
 | ISS-02 | Import discards the source `review_id` and assigns a UUID | Open | Persist the source ID alongside the internal one (migration). The eval harness bypasses import to keep labels addressable |
-| ISS-04 | Generated-answer faithfulness is unmeasured | Open; harness built | Run `scripts/eval-answers.mjs` against a live model, then judge claim support per finding and audit a sample by hand ([evaluation](evaluation.md#the-ai-answer-path)) |
+| ISS-04 | Generated-answer faithfulness is unmeasured | Open; left out of the 2026-12 round, harness tested with stubs only | Run `scripts/eval-answers.mjs` against a live model, then judge claim support per finding and audit a sample by hand ([evaluation](evaluation.md#the-ai-answer-path)) |
 | ISS-05 | No demo a reader can open | Closed 2026-12-18 by the static demo ([DEC-12](decisions.md#dec-12)) | — |
 | ISS-09 | No CI job loads the on-device runtime | Open | Browser-capable CI job ([PM-2](postmortems.md#pm-2)). `scripts/eval-dense.mjs` already drives it in headless Chrome; CI doesn't run it |
 | ISS-11 | The CI retrieval gate runs on the 24-review fixture, not on real reviews | Open | Move the regression gate to the app-reviews corpus. Needs the 13 MB dataset in CI, fetched and hash-checked by `scripts/eval-fetch.mjs` |

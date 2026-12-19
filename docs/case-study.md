@@ -84,9 +84,9 @@ answer path now has to earn `supported` explicitly.
 - **Pick the follow-up experiment by expected value.** After the gate failed, I tested
   quantization precision, the change least likely to fix a ranking problem. A retrieval-tuned
   model or hybrid ranking would have answered more.
-- **Evaluate the AI path.** I treated API billing as a blocker for evaluating generation. At
-  list prices a faithfulness run over this question set costs cents, and a local model costs
-  nothing. It should have been measured.
+- **Evaluate the AI path.** Whether AI claims match their quotes is still unmeasured. The harness
+  is built and a run would cost cents, but I closed this round without it, so AI answers stay
+  labelled "claims not checked" ([evaluation](evaluation.md#the-ai-answer-path)).
 
 ## Success metrics (defined, not yet instrumented)
 
@@ -105,7 +105,10 @@ later.
 
 Codex implemented the application, worker, tests and evaluation harness, and drafted the
 early documentation. Later clean-up and fixes were made with Claude. I set the product
-boundary, the cost constraint, the acceptance criteria, the golden set and its labels, the
-release bars and the stopping rule. I found the rating defect by hand-checking a count, and I
+boundary, the cost constraint, the acceptance criteria, the first golden set and its labels, its
+release bars and the stopping rule. Claude designed and ran the 2026-12 study: its codebook,
+questions, release bar, labels and harness. I labelled the 100-review audit blind, approved
+replacing keyword search with BM25 and the stricter `supported` rule, and chose to leave the
+AI-answer run out. I found the rating defect by hand-checking a count, and I
 made the call to cut the headline feature. Every commit since 2026-09-11 is reviewable in the
 repository history.

@@ -62,9 +62,14 @@ That is a coarse measure, and the report will say so.
    not flagged: two for a06 and two for a08. It ran before any retriever.
 2. **a01 dropped,** for the reason above.
 3. **Audit sample drawn from outside the codebook's derivation sample.** The codebook was
-   written from 150 seeded reviews that its author had already read. An audit drawn from those
+   written from 150 seeded reviews that Claude had already read. An audit drawn from those
    reviews would flatter agreement. The 100 audit reviews are therefore drawn from the other
    1,410 ([audit-sample.json](audit-sample.json)).
+
+**Correction (2026-12-19).** The pre-registration's limits say the questions "were written by one
+person". They were written by Claude, which also wrote the codebook and labelled the reviews. The
+pre-registration is left as committed. The consequence is a stronger limit than it states: one
+model shaped the topics, the questions and the labels, and the blind audit tests only the labels.
 
 ## Agreement check
 
@@ -82,7 +87,7 @@ waits for a reconciled label set.
 agreement 97.9%. Claude gave 201 tags, the author 217, and 183 were shared. Polarity agreed on
 all 183. Every tag with at least 5 positives has κ ≥ 0.70. The weakest is `usability` (0.71):
 the author applied it 23 times and Claude 14, all 14 inside the author's 23. Claude's labels
-under-tag usability, so usability questions have slightly incomplete relevance sets, which
-costs every system equally. Labels are usable as they stand; no reconciliation was needed.
+under-tag usability, so usability questions have slightly incomplete relevance sets. Every system
+is scored against the same sets, but the effect on each hasn't been measured. Labels are usable as they stand; no reconciliation was needed.
 Details in [agreement.json](agreement.json); the author's labels are in
 [labels-author.tsv](labels-author.tsv), committed unedited.

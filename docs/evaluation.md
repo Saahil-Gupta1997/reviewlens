@@ -15,7 +15,8 @@ and both are now shipped ([DEC-14](decisions.md#dec-14)):
   are `limited` ([PM-4](postmortems.md#pm-4)).
 
 The labels hold up: on a 100-review blind audit, the author and Claude agree with κ 0.86
-(95% CI 0.82–0.90). Faithfulness of AI answers is not yet measured; the harness for it is built.
+(95% CI 0.82–0.90). Faithfulness of AI answers has not been measured
+([below](#the-ai-answer-path)).
 
 ## The 2026-12 study: real reviews
 
@@ -27,7 +28,7 @@ generated [report](../eval/app-reviews/REPORT.md).
 | | |
 | --- | --- |
 | Corpus | All 1,560 Google Play reviews of the open-source K-9 Mail app in `sealuzh/app_reviews` (2016), pinned by hash. Review text isn't committed: the dataset states no licence |
-| Questions | 73 ordinary product questions. 65 have relevant reviews; 8 ask about topics absent from the corpus. Seeded split: 21 dev, 52 test |
+| Questions | 73 ordinary product questions, written by Claude before any review was labelled. 65 have relevant reviews; 8 ask about topics absent from the corpus. Seeded split: 21 dev, 52 test |
 | Labels | Every review tagged against a frozen 25-topic codebook, so all systems are scored against the same complete relevance set. Labelled by Claude, then checked by the author blind on 100 reviews outside the codebook's own sample: κ 0.86 (95% CI 0.82–0.90) against a pre-set floor of 0.60 ([details](../eval/app-reviews/LABELLING.md#agreement-check)) |
 | Systems | The keyword retriever shipped at the time ("old keyword" below); BM25; three in-browser embedding models, including the MiniLM model cut in 2026-09; each model fused with BM25; a cross-encoder reranker on the best hybrid |
 | Bar | Written before any system ran, all four required on test. **B1** nDCG@10 at least +0.05 over the old keyword retriever, interval above 0. **B2** P@5 not below it. **B3** abstains on ≥ 80% of absent-topic questions while answering ≥ 90% of the rest. **B4** ≤ 60 MB download, 2,000 reviews indexed in ≤ 60 s, query p95 ≤ 300 ms |
@@ -111,22 +112,29 @@ comparison route; they now get evidence.
 ### What this study can't show
 
 - **Other products.** One app, one store, one year, English only.
-- **Unbiased questions.** One person wrote them, knowing the codebook.
+- **Unbiased questions.** Claude wrote the codebook, then the questions, then the labels. The
+  blind audit checks the labels, not whether these are the questions a product manager would ask.
 - **Detail-level relevance.** A review on the right topic but the wrong detail still counts.
-- **Labels from a product manager who didn't write the codebook.** The second labeller is the
-  author, who knew it.
+- **Labels independent of the codebook.** Both labellers used the same topic definitions, so
+  κ measures how consistently they are applied, not whether they are the right topics.
 - **Costs on other devices.** One laptop was measured.
 
 ## The AI answer path
 
-**Not yet measured.** [`scripts/eval-answers.mjs`](../scripts/eval-answers.mjs) runs the 52 test
-questions through the shipped prompt and quote check, which now live in
-`lib/reviewlens/rag.ts` and are shared with the server, so the evaluation tests the shipped
-code. It records how often each model answers and abstains, how many quotes pass the check,
-and whether the cited reviews are relevant by the labels, then whether each verified quote
-actually supports its claim. It works with any OpenAI-compatible endpoint: the user's own key
-or a local open model. The planned comparison is the current default, `gpt-4.1-mini`, against
-its replacement; OpenAI shuts the default down on 2027-01-14 ([RSK-09](risks.md#open-risks)).
+**Not measured.** Whether AI claims are supported by the quotes they cite is unknown. The run was
+prepared, then left out of this round on 2026-12-19, so AI findings keep the label "quotes
+verified · claims not checked" ([DEC-11](decisions.md#dec-11), [ISS-04](risks.md#issues)).
+
+What exists is [`scripts/eval-answers.mjs`](../scripts/eval-answers.mjs), tested only with stub
+embeddings and a stub model. It sends the 52 test questions through the server's own prompt and
+quote check (`lib/reviewlens/rag.ts`), over evidence retrieved the way AI mode retrieves it. It
+records how often a model answers and abstains, how many quotes pass the check, and whether the
+cited reviews are relevant by the labels. It doesn't judge whether a quote supports its claim;
+that needs a separate pass over the saved answers, with a sample checked by hand. It needs an
+OpenAI key or a local OpenAI-compatible model.
+
+One deadline doesn't wait for that run: OpenAI shuts down the default model, `gpt-4.1-mini`, on
+2027-01-14 ([RSK-09](risks.md#open-risks)).
 
 ## The 2026-09 experiment (superseded)
 

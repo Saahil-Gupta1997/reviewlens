@@ -425,7 +425,7 @@ function base(question: string, f: Filters): Answer {
     filters: { ...f },
     notes: [],
     createdAt: new Date().toISOString(),
-    model: "Evidence engine · rules-v2",
+    model: "Evidence engine · rules-v2 + BM25",
   };
 }
 export function answerQuestion(

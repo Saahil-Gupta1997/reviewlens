@@ -36,7 +36,8 @@ A portfolio project by **Saahil Gupta** for AI product and technical program man
 ## What the evaluation shows
 
 1,560 real app reviews, 73 questions, bar written before any system ran. Test split, 95%
-intervals in brackets. Labels checked blind on 100 reviews: κ 0.86.
+intervals in brackets. Questions and labels are by Claude; the author checked the labels blind
+on 100 reviews (κ 0.86).
 
 | Retriever | nDCG@10 | vs old keyword | Index 2,000 reviews in-browser | Outcome |
 | --- | --- | --- | --- | --- |
@@ -49,7 +50,7 @@ intervals in brackets. Labels checked blind on 100 reviews: κ 0.86.
 No in-browser system met the cost bound, so none was a candidate and the cut stands. BM25,
 measured as a baseline, was the free win and now ships. The [evaluation](docs/evaluation.md)
 covers what this does and doesn't show, and what would reopen semantic search. Faithfulness of
-AI answers is not yet measured.
+AI answers has not been measured.
 
 ## Modes
 
