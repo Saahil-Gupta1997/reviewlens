@@ -1,11 +1,21 @@
-// Draws the test apps for the theme-rule study from the rule in PREREGISTRATION.md.
+// Draws the test app for the theme-rule study by the rule in PREREGISTRATION.md.
 // Prints and stores names and counts only. No review text is read into view.
-//   node eval/theme-rules/draw.mjs
+//   node eval/theme-rules/draw.mjs first|second <freeze commit>
+//   node eval/theme-rules/draw.mjs rehearsal     three more development apps, too small for the test
+// The seed is the first 8 hex digits of the freeze commit, so nobody can know the app while the
+// rules are being written, and anyone can repeat the draw.
+import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { asyncBufferFromFile, parquetReadObjects } from "hyparquet";
 import { rng } from "../../scripts/eval-lib/study.mjs";
 
-const SEED = 20261219;
+const [attempt, commit] = process.argv.slice(2);
+if (
+  attempt !== "rehearsal" &&
+  (!["first", "second"].includes(attempt) || !commit)
+)
+  throw new Error("Usage: draw.mjs rehearsal | first|second <freeze commit>");
+const draw = JSON.parse(await readFile("eval/theme-rules/draw.json", "utf8"));
 // Not apps a person opens to do a task: system services, root tools, lock screens, widgets,
 // wallpapers, emulators and games. K-9 Mail is the development app.
 const EXCLUDED = [
@@ -41,28 +51,50 @@ for (const r of rows) {
   if (Number(r.star) <= 2) a.lowRated++;
   apps.set(r.package_name, a);
 }
+const used = [
+  ...draw.development,
+  ...draw.withdrawn,
+  ...Object.values(draw.tests).map((t) => t.app),
+];
 const eligible = [...apps]
   .filter(
     ([name, a]) =>
-      a.usable >= 1000 && a.lowRated >= 300 && !EXCLUDED.includes(name),
+      a.usable >= 1000 &&
+      a.lowRated >= 300 &&
+      !EXCLUDED.includes(name) &&
+      !used.includes(name),
   )
   .map(([name]) => name)
   .sort();
-const random = rng(SEED);
-const order = [...eligible];
-for (let i = order.length - 1; i > 0; i--) {
-  const j = Math.floor(random() * (i + 1));
-  [order[i], order[j]] = [order[j], order[i]];
+const save = () =>
+  writeFile("eval/theme-rules/draw.json", `${JSON.stringify(draw, null, 2)}\n`);
+if (attempt === "rehearsal") {
+  if (draw.rehearsal) throw new Error("The rehearsal apps are already drawn");
+  const pool = [...apps]
+    .filter(
+      ([name, a]) =>
+        a.usable >= 200 &&
+        a.usable < 1000 &&
+        a.lowRated >= 60 &&
+        !EXCLUDED.includes(name) &&
+        !used.includes(name),
+    )
+    .map(([name]) => name)
+    .sort();
+  const random = rng(draw.developmentSeed);
+  draw.rehearsal = [];
+  while (draw.rehearsal.length < 3)
+    draw.rehearsal.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
+  await save();
+  console.log(draw.rehearsal, `eligible for the test: ${eligible.length}`);
+  process.exit(0);
 }
-const result = {
-  seed: SEED,
-  eligible,
-  firstTest: order[0],
-  secondTest: order[1],
-  development: ["com.fsck.k9", ...order.slice(-4)],
-};
-await writeFile(
-  "eval/theme-rules/draw.json",
-  `${JSON.stringify(result, null, 2)}\n`,
-);
-console.log(result);
+const hash = execFileSync("git", ["rev-parse", commit], {
+  encoding: "utf8",
+}).trim();
+const seed = parseInt(hash.slice(0, 8), 16);
+if (draw.tests[attempt]) throw new Error(`The ${attempt} app is already drawn`);
+const app = eligible[Math.floor(rng(seed)() * eligible.length)];
+draw.tests[attempt] = { freeze: hash, seed, eligible, app };
+await save();
+console.log(draw.tests[attempt]);

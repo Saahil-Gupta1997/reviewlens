@@ -1,5 +1,12 @@
 # Theme rules: test plan
 
+> **Amended 2026-12-19, before the rules were frozen and before any test review was read.** The first
+> version drew the test app up front. Knowing which app it is could steer the vocabulary while the
+> rules are being written, so that draw is withdrawn. The test app is now drawn *after* the freeze,
+> seeded by the freeze commit's hash. The two apps from the withdrawn draw (`org.telegram.messenger`
+> and `com.frostwire.android`) are no longer eligible, because their names were known while the first
+> draft of the rules was written. The rehearsal below was added at the same time. The bars, the labelling order and the two-attempt limit are unchanged.
+
 Written 2026-12-19, before any theme rule was changed and before any review from the test apps
 was read. It implements [Gate 2](../../docs/delivery.md#launch-plan).
 
@@ -25,15 +32,18 @@ Intervals (95%, 10,000 bootstrap resamples over reviews) are reported. The point
 
 ## Attempts
 
-Two at most. A failed attempt makes its app development data, so the second uses the second drawn
-app. If both fail, the complaint ranking is removed from the product.
+Two at most. A failed attempt makes its app development data, so the second uses a new app, drawn the
+same way from the second freeze commit. If both fail, the complaint ranking is removed from the product.
 
 ## Apps
 
-- **Development:** K-9 Mail (already labelled), plus four apps from the end of the draw, which may be
-  read to build vocabulary.
-- **Test:** drawn at random by [draw.mjs](draw.mjs) (seed 20261219) from apps in the same dataset
-  with at least 1,000 reviews of five words or more and at least 300 one- or two-star reviews.
+- **Development:** K-9 Mail (already labelled), plus four apps listed in [draw.json](draw.json),
+  which may be read to build vocabulary. They can't be drawn for the test.
+- **Rehearsal:** three more development apps, drawn at random from apps too small for the test. Their
+  reviews are labelled before the rules are run on them, which gives an estimate on apps the rules
+  weren't written from. After that they are ordinary development data.
+- **Test:** drawn at random by [draw.mjs](draw.mjs), seeded by the freeze commit's hash, from apps in
+  the same dataset with at least 1,000 reviews of five words or more and at least 300 one- or two-star reviews.
   System services, root tools, lock screens, widgets, wallpapers, emulators and games are excluded,
   because ReviewLens is for teams whose app people open to do a task. The exclusions were chosen from
   package names and counts.
@@ -42,8 +52,9 @@ app. If both fail, the complaint ranking is removed from the product.
 
 ## Order of work
 
-1. Commit this plan and the draw.
-2. Improve the rules on development apps only. Commit. **The rules are then frozen.**
+1. Commit this plan.
+2. Improve the rules on development apps only. Commit. **The rules are then frozen,** and that
+   commit's hash draws the test app.
 3. Label the test sample from its text alone: no star rating, no rule output. Commit the labels.
 4. Run the frozen rules once. Report the result either way.
 
