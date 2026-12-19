@@ -1,0 +1,222 @@
+{
+  "about": "Shipped theme rules against the app-reviews labels. Exploratory, one app, labels by Claude (blind audit kappa 0.86).",
+  "reviews": 1560,
+  "coverage": {
+    "rulesAnyTheme": 0.322,
+    "labelsAnyTopic": 0.873
+  },
+  "reviewsWithAComplaint": {
+    "labels": 1050,
+    "alsoFlaggedByAnyRule": 194,
+    "share": 0.185
+  },
+  "mappedThemes": [
+    {
+      "theme": "login",
+      "label": "Login & authentication",
+      "topics": [
+        "auth"
+      ],
+      "mention": {
+        "rules": 55,
+        "labels": 66,
+        "both": 48,
+        "precision": 0.873,
+        "recall": 0.727
+      },
+      "complaint": {
+        "rules": 26,
+        "labels": 65,
+        "both": 24,
+        "precision": 0.923,
+        "recall": 0.369
+      }
+    },
+    {
+      "theme": "performance",
+      "label": "Speed & performance",
+      "topics": [
+        "speed"
+      ],
+      "mention": {
+        "rules": 79,
+        "labels": 114,
+        "both": 67,
+        "precision": 0.848,
+        "recall": 0.588
+      },
+      "complaint": {
+        "rules": 33,
+        "labels": 64,
+        "both": 26,
+        "precision": 0.788,
+        "recall": 0.406
+      }
+    },
+    {
+      "theme": "reliability",
+      "label": "Crashes & reliability",
+      "topics": [
+        "crash",
+        "reliability"
+      ],
+      "mention": {
+        "rules": 120,
+        "labels": 225,
+        "both": 59,
+        "precision": 0.492,
+        "recall": 0.262
+      },
+      "complaint": {
+        "rules": 89,
+        "labels": 106,
+        "both": 27,
+        "precision": 0.303,
+        "recall": 0.255
+      }
+    },
+    {
+      "theme": "usability",
+      "label": "Ease of use",
+      "topics": [
+        "usability"
+      ],
+      "mention": {
+        "rules": 87,
+        "labels": 183,
+        "both": 62,
+        "precision": 0.713,
+        "recall": 0.339
+      },
+      "complaint": {
+        "rules": 12,
+        "labels": 91,
+        "both": 7,
+        "precision": 0.583,
+        "recall": 0.077
+      }
+    },
+    {
+      "theme": "battery",
+      "label": "Battery & charging",
+      "topics": [
+        "battery"
+      ],
+      "mention": {
+        "rules": 45,
+        "labels": 104,
+        "both": 42,
+        "precision": 0.933,
+        "recall": 0.404
+      },
+      "complaint": {
+        "rules": 17,
+        "labels": 67,
+        "both": 17,
+        "precision": 1,
+        "recall": 0.254
+      }
+    },
+    {
+      "theme": "connectivity",
+      "label": "Connectivity & sync",
+      "topics": [
+        "sync"
+      ],
+      "mention": {
+        "rules": 97,
+        "labels": 236,
+        "both": 78,
+        "precision": 0.804,
+        "recall": 0.331
+      },
+      "complaint": {
+        "rules": 44,
+        "labels": 202,
+        "both": 32,
+        "precision": 0.727,
+        "recall": 0.158
+      }
+    }
+  ],
+  "pooled": {
+    "mention": {
+      "precision": 0.737,
+      "recall": 0.384
+    },
+    "complaint": {
+      "precision": 0.602,
+      "recall": 0.224
+    }
+  },
+  "complaintRanking": {
+    "product": [
+      {
+        "theme": "Crashes & reliability",
+        "complaints": 89
+      },
+      {
+        "theme": "Connectivity & sync",
+        "complaints": 44
+      },
+      {
+        "theme": "Speed & performance",
+        "complaints": 33
+      },
+      {
+        "theme": "Login & authentication",
+        "complaints": 26
+      },
+      {
+        "theme": "Battery & charging",
+        "complaints": 17
+      },
+      {
+        "theme": "Ease of use",
+        "complaints": 12
+      },
+      {
+        "theme": "Exports & reporting",
+        "complaints": 9
+      },
+      {
+        "theme": "Sound & noise",
+        "complaints": 4
+      }
+    ],
+    "labels": [
+      {
+        "topic": "update",
+        "complaints": 250
+      },
+      {
+        "topic": "messages",
+        "complaints": 213
+      },
+      {
+        "topic": "sync",
+        "complaints": 202
+      },
+      {
+        "topic": "provider",
+        "complaints": 147
+      },
+      {
+        "topic": "platform",
+        "complaints": 123
+      },
+      {
+        "topic": "design",
+        "complaints": 120
+      },
+      {
+        "topic": "notifications",
+        "complaints": 93
+      },
+      {
+        "topic": "usability",
+        "complaints": 91
+      }
+    ]
+  }
+}

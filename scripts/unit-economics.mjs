@@ -24,6 +24,13 @@ const PRICES = {
   },
 };
 const CEILING = 2000; // reviews per dataset (DEC-07)
+const ANCHORS = {
+  hourlyCost: 75, // loaded cost of a product manager, $ per hour; ASSUMPTION
+  monthlyPrice: 49, // Appbot Small on annual billing, read 2026-12-19 (appbot.co/plans)
+};
+// A model that tags every review with themes at import, with the counting left in code.
+// Batch size, instruction length and output length are ASSUMPTIONS; nothing like this is built.
+const CLASSIFIER = { batch: 20, instructionTokens: 800, outputPerReview: 15 };
 
 const bundle = path.resolve("work/eval/rag.mjs");
 await build({
@@ -80,6 +87,16 @@ const investigation = Object.fromEntries(
   ]),
 );
 
+const classifierInput =
+  indexTokens + (CEILING / CLASSIFIER.batch) * CLASSIFIER.instructionTokens;
+const classifierOutput = CEILING * CLASSIFIER.outputPerReview;
+const classifyDataset = Object.fromEntries(
+  Object.entries(PRICES.chat).map(([model, p]) => [
+    model,
+    round(usd(classifierInput, p.input) + usd(classifierOutput, p.output), 3),
+  ]),
+);
+
 const result = {
   about:
     "Estimated provider cost, from the app-reviews corpus and the shipped prompt. No provider was called.",
@@ -102,6 +119,13 @@ const result = {
     usd: perQuestion,
   },
   investigationUsd: investigation,
+  themeClassifierPerDataset: { assumptions: CLASSIFIER, usd: classifyDataset },
+  breakEven: {
+    ...ANCHORS,
+    minutesSavedPerMonth: Math.ceil(
+      (ANCHORS.monthlyPrice / ANCHORS.hourlyCost) * 60,
+    ),
+  },
   readingTheCorpusOnce: {
     hours: round(words / READING_WPM / 60, 1),
     hoursAt2000: round(

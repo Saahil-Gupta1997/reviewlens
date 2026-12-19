@@ -1,11 +1,13 @@
 # ReviewLens
 
-**Review analytics a product manager can verify.** Every number is computed in code, every
-finding opens the review it came from, and AI output is labelled by what was actually checked.
+**Customer review analytics built to be checked.** Every count shows what it's out of, every
+finding opens the review behind it, and answers say what was and wasn't verified. Testing it on
+real reviews showed which parts hold up, and led to a recommendation not to launch.
 
-**[Try the live demo](https://saahil-gupta1997.github.io/reviewlens/)**: runs in your
-browser, no sign-up, fictional data. · [Case study](docs/case-study.md) ·
-[Evaluation](docs/evaluation.md)
+**[Try the live demo](https://saahil-gupta1997.github.io/reviewlens/)**: runs in your browser, no
+sign-up, fictional data. · [Product brief](docs/product-brief.md) ·
+[Case study](docs/case-study.md) · [Evaluation](docs/evaluation.md) ·
+[Delivery](docs/delivery.md)
 
 ![ReviewLens: a calculated percentage with its denominator, a complaint ranking over the whole dataset, a source review, regional scope, a version comparison, and 24 acceptance checks](docs/demo/reviewlens-ui.gif)
 
@@ -13,52 +15,30 @@ _Real screenshots of the static demo, captured by [`scripts/capture-ui.mjs`](scr
 
 A portfolio project by **Saahil Gupta** for AI product and technical program management.
 
-## Why it's built this way
+## The decisions, in one minute
 
-- **The model never produces a number.** Counts, percentages and complaint rankings are
-  computed over the full scoped dataset in every mode. Retrieved examples never become the
-  denominator, which is the most common way review tooling misleads.
-  ([DEC-01, DEC-02](docs/decisions.md))
-- **The client proposes, the server decides.** Ranking can happen anywhere, but only exact
-  text from reviews the user owns, inside the requested scope, is ever shown as evidence.
-  ([DEC-05](docs/decisions.md#dec-05))
-- **Confidence must be earned.** Answers default to "limited". Only results computed or
-  matched by code are labelled supported; AI findings are labelled "quotes verified · claims
-  not checked" until faithfulness is measured. ([DEC-11](docs/decisions.md#dec-11),
-  [postmortems](docs/postmortems.md)) Evaluating on real reviews found one more path where a
-  shared word counted as a match; it's fixed ([PM-4](docs/postmortems.md#pm-4)).
-- **A bar before the measurement, and a retest when the test was wrong.** On-device semantic
-  search missed a bar set in advance and was cut. That test used 24 fictional reviews, so it
-  was redone, pre-registered, on 1,560 real ones. Quality turned out fine and cost didn't: the
-  cut stands, for a different reason. ([Evaluation](docs/evaluation.md),
-  [DEC-13](docs/decisions.md#dec-13))
+| Decision | Evidence |
+| --- | --- |
+| **Recommend against a commercial launch** ([brief](docs/product-brief.md)) | The complaint ranking fails on real reviews, and competitors already sell the main promise. Running cost isn't the obstacle: an estimated four cents or less per investigation |
+| **Cut the headline AI feature, then retested the cut** ([DEC-13](docs/decisions.md#dec-13)) | On-device semantic search missed a bar set in advance. That first test was too small, so it was redone on 1,560 real reviews: the quality was good, but indexing took 79–153 s against a 60 s limit. It stays cut |
+| **Ship the simple baseline instead** ([DEC-14](docs/decisions.md#dec-14)) | BM25, a standard keyword-ranking formula, beat the old search by +0.15 nDCG@10 (95% CI +0.08 to +0.23) with nothing to download |
+| **Keep arithmetic away from the model** ([DEC-01](docs/decisions.md#dec-01)) | Counts and percentages are computed in code over every review in scope, never over the handful a search returns |
+| **Make answers earn the top label**, `supported` in code and "Evidence available" on screen ([DEC-11](docs/decisions.md#dec-11), [postmortems](docs/postmortems.md)) | Three defects had shown more confidence than the code had earned. A fourth, in the ranking, is open ([ISS-12](docs/risks.md#issues)) |
 
-## What the evaluation shows
+## What was measured
 
-1,560 real app reviews, 73 questions, bar written before any system ran. Test split, 95%
-intervals in brackets. Questions and labels are by Claude; the author checked the labels blind
-on 100 reviews (κ 0.86).
+On 1,560 real app reviews of one email app. The search bar was written before any system ran.
+Claude wrote the questions and labels; the author checked the labels blind on 100 reviews
+(κ 0.86).
 
-| Retriever | nDCG@10 | vs old keyword | Index 2,000 reviews in-browser | Outcome |
-| --- | --- | --- | --- | --- |
-| Old keyword | 0.41 | – | – | Replaced |
-| BM25 | 0.56 | +0.15 (+0.08 to +0.23) | none needed | Shipped, with existing product rules: 0.60 ([DEC-14](docs/decisions.md#dec-14)) |
-| Best embedding model (bge-small) | 0.66 | +0.25 (+0.16 to +0.34) | 153 s | Too slow to index |
-| Hybrid + reranker | 0.69 | +0.27 (+0.20 to +0.35) | 153 s, 9.8 s per query | Too slow |
-| **Bar** | | ≥ +0.05, interval above 0 | ≤ 60 s | |
-
-No in-browser system met the cost bound, so none was a candidate and the cut stands. BM25,
-measured as a baseline, was the free win and now ships. The [evaluation](docs/evaluation.md)
-covers what this does and doesn't show, and what would reopen semantic search. Faithfulness of
-AI answers has not been measured.
-
-## Modes
-
-| Mode | How it works | Status |
+| | Result | Verdict |
 | --- | --- | --- |
-| Basic analysis | Deterministic calculations, keyword theme rules, BM25 retrieval | Supported, and in the live demo |
-| OpenAI RAG | Server-side embeddings and generation with the user's own key; quotes verified against source | Opt-in. Claims labelled unchecked: live faithfulness is unmeasured |
-| On-device semantic search | MiniLM in a browser worker | Cut: ranks better than keyword search on real reviews, but indexing is too slow ([DEC-13](docs/decisions.md#dec-13)). Source and harness kept in `scripts/device-harness/` |
+| Search: old keyword → BM25 | nDCG@10 0.41 → 0.56 | Shipped; 0.60 with the product's own rules on top |
+| Search: best in-browser AI model | nDCG@10 0.66, 153 s to index 2,000 reviews | Better, too slow |
+| Off-topic questions given the top label | 6 of 8 → 0 of 8 | Fixed |
+| Complaints caught by the theme rules | 22% across six comparable themes, with the wrong top complaint | **Failing.** [Gate 2](docs/delivery.md#launch-plan) |
+| AI answers: do claims match their quotes? | Not measured | AI answers are labelled "claims not checked" |
+| Users, time saved, revenue | None | [Five-PM study](docs/delivery.md#gate-3-the-five-pm-study) designed, not run |
 
 ## Run it
 
@@ -93,26 +73,24 @@ API returns 503 rather than trust a client-supplied header), the D1 binding `DB`
 
 ## Limits
 
-- Fictional data only. No accuracy, time-saving, adoption or business result is claimed. The
-  product metrics are [defined but not instrumented](docs/case-study.md#success-metrics-defined-not-yet-instrumented).
-- English keyword theme rules miss sarcasm, other languages and unfamiliar domains.
-  Unclassified does not mean positive; coverage is shown with every ranking.
-- Counts are of reviews, not unique people. Comparisons are observational, not causal.
-- 2,000 reviews per dataset, 20 datasets, 2 MB per file; the design deliberately stops there
+- **Don't rely on the complaint ranking for real reviews yet.** On real data the theme rules
+  recognise a topic in 32% of reviews. The demo shows 90% because its reviews are fictional and
+  mostly use words the rules know.
+- English only. Counts are of reviews, not people, and comparisons don't show cause.
+- 2,000 reviews per dataset, 20 datasets, 2 MB per file
   ([DEC-07](docs/decisions.md#dec-07)).
-- The full app is single-tenant until identity is authenticated, not just declared
+- AI mode is opt-in with your own OpenAI key. Its default model shuts down on 2027-01-14
+  ([RSK-09](docs/risks.md#open-risks)).
+- The full app is single-user until identity is authenticated, not just declared
   ([ISS-01](docs/risks.md#issues)).
 
-## Provenance
+## Who built what
 
-Built August–September 2026 in a hosted Codex sandbox without version control, then exported
-to GitHub on 2026-09-11 as one commit. That is why the history opens with 25,000 lines and some
-decisions predate the repository. Every change since has been reviewable here. Later fixes were
-made with Claude. [Who did what](docs/case-study.md#ownership).
+Codex built the application in August–September 2026, in a sandbox without version control. It was
+exported to GitHub on 2026-09-11 as one large commit, so some decisions predate the history. Claude
+made the later fixes, ran the December study and drafted the brief.
+[What Saahil decided and did](docs/case-study.md#ownership).
 
-## Documentation
-
-[Case study](docs/case-study.md) · [Evaluation](docs/evaluation.md) ·
 [Decisions](docs/decisions.md) · [Postmortems](docs/postmortems.md) ·
 [Risks and controls](docs/risks.md) · [Security](SECURITY.md) ·
 [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) ·

@@ -3,16 +3,17 @@
 ## The problem
 
 A product manager reading customer reviews needs two things a summary can't give them: how
-common a complaint really is, and the reviews that prove it. Generic LLM summaries do neither
-reliably. They can't be trusted with a denominator, and a fluent paragraph hides which
-customer said what.
+common a complaint really is, and the reviews that prove it. A fluent paragraph hides both: what
+the number is out of, and which customer said what.
 
 ReviewLens is built around that gap. It imports reviews, computes every statistic in code,
 ranks complaints over the whole dataset, and links every finding to the source review. It does
 not recommend what to build, because that judgement is the PM's job.
 
 The target user and need are a hypothesis ([ASM-01](risks.md#assumptions)), not yet validated
-with users.
+with users. When competitors were finally checked, in December 2026, four of six already advertised
+links back to the source feedback. The [product brief](product-brief.md) recommends against a
+commercial launch.
 
 ## What shipped
 
@@ -22,15 +23,16 @@ with users.
 | **OpenAI RAG** | Server-side embeddings and generation over the user's own API key, quotes verified against source | Opt-in. Labelled `interpreted`, because claim faithfulness is unmeasured |
 | On-device semantic search | MiniLM in a browser worker | Built, measured, **cut** ([DEC-09](decisions.md#dec-09)) |
 
-Numbers come from code in every mode, so the product's core value needs no API key.
+Numbers come from code in every mode, so counting needs no API key. The counts are only as good as
+the rules that sort reviews into themes, and on real reviews those rules fail
+([evaluation](evaluation.md#theme-rules-on-real-reviews)).
 
 ## The decisions that mattered
 
 **1. The model never produces a number** ([DEC-01](decisions.md#dec-01),
 [DEC-02](decisions.md#dec-02)). Counts, percentages and rankings are computed over the full
-scoped set. Retrieved examples are a separate API field and never a denominator. "Five reviews
-mention login" is the most common way review tooling misleads; this makes it impossible by
-construction. The cost: a bounded question grammar that asks users to rephrase rather than
+scoped set. Retrieved examples are a separate API field and never a denominator, so "five reviews
+mention login" can't pass for a share of all reviews. The cost: a bounded question grammar that asks users to rephrase rather than
 guess.
 
 **2. The client proposes, the server decides** ([DEC-05](decisions.md#dec-05)). Ranking can
@@ -59,9 +61,12 @@ answer path now has to earn `supported` explicitly.
 ## How it was delivered
 
 - **Build:** August–September 2026 in a Codex sandbox, exported to GitHub on 2026-09-11. Since
-  then, every change has landed through a [pull request](https://github.com/Saahil-Gupta1997/reviewlens/pulls?q=is%3Apr)
+  then, every change merged to main after that first day has gone through a [pull request](https://github.com/Saahil-Gupta1997/reviewlens/pulls?q=is%3Apr)
   with CI: types, lint, automated tests, production build, rendered smoke test and a
   retrieval regression gate.
+- **Commitments:** the first plan had priorities but no dates. Work that needed only a laptop was
+  finished the same day; work that needed another person or a public release took 97 days or is
+  still open ([record](delivery.md#what-was-committed-and-what-was-delivered)).
 - **QA:** two rounds, 21 defects and then a 50-item adversarial report: denominators, query
   parsing, negation, CSV edge cases, scoping, security headers. All were closed with
   regression tests ([PR #1](https://github.com/Saahil-Gupta1997/reviewlens/pull/1)).
@@ -76,6 +81,13 @@ answer path now has to earn `supported` explicitly.
 
 ## What I'd do differently
 
+- **Test the core before the headline.** Every evaluation tested search. Nobody checked
+  the theme rules behind the complaint ranking until the business case asked what the product is
+  worth. They catch 22% of the complaints on real reviews, and one run in September would have shown
+  it ([evaluation](evaluation.md#theme-rules-on-real-reviews)).
+- **Look at competitors and cost before building.** On-device search avoided about $0.0016 of API
+  spend per dataset, and the main promise was already on sale elsewhere
+  ([brief](product-brief.md)).
 - **Measure first.** The golden set and gates came after the feature. Labelling 24 reviews
   takes about two hours and would have framed the whole build ([DEC-08](decisions.md#dec-08)).
 - **Make the eval representative, not only adversarial.** The development questions were
@@ -97,7 +109,8 @@ answer path now has to earn `supported` explicitly.
 | Unsupported-claim rate | Share of AI findings whose quote does not support the claim, on a labelled rubric | ≤ 0.05 |
 | Cost per investigation | Provider spend per completed investigation (the `usage` table already records requests and tokens per user per day) | To be set from measurement |
 
-None of these has been measured, and no accuracy, time-saving, adoption or revenue result is
+None of these has been measured. The [launch plan](delivery.md#launch-plan) says who measures what,
+and what result stops the project. No time-saving, adoption or revenue result is
 claimed. Definitions are written down now so the measurement can't be fitted to the result
 later.
 
@@ -109,6 +122,7 @@ boundary, the cost constraint, the acceptance criteria, the first golden set and
 release bars and the stopping rule. Claude designed and ran the 2026-12 study: its codebook,
 questions, release bar, labels and harness. I labelled the 100-review audit blind, approved
 replacing keyword search with BM25 and the stricter `supported` rule, and chose to leave the
-AI-answer run out. I found the rating defect by hand-checking a count, and I
+AI-answer run out. Claude also drafted the product brief, the delivery record and the launch plan,
+and ran the theme-rule check; their recommendations are proposals until I accept them. I found the rating defect by hand-checking a count, and I
 made the call to cut the headline feature. Every commit since 2026-09-11 is reviewable in the
 repository history.

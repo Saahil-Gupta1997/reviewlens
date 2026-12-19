@@ -46,6 +46,22 @@
     "gpt-4.1-mini": 0.0377,
     "gpt-6-luna": 0.0127
   },
+  "themeClassifierPerDataset": {
+    "assumptions": {
+      "batch": 20,
+      "instructionTokens": 800,
+      "outputPerReview": 15
+    },
+    "usd": {
+      "gpt-4.1-mini": 0.113,
+      "gpt-6-luna": 0.031
+    }
+  },
+  "breakEven": {
+    "hourlyCost": 75,
+    "monthlyPrice": 49,
+    "minutesSavedPerMonth": 40
+  },
   "readingTheCorpusOnce": {
     "hours": 3.2,
     "hoursAt2000": 4.1

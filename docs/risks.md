@@ -1,7 +1,7 @@
 # Risks, issues and controls
 
 One register, reviewed whenever a new retrieval candidate or a live-provider evaluation is
-proposed. Last review: 2026-12-18.
+proposed. Last review: 2026-12-19.
 
 The rule it is built on: **a control is code or a test.** A warning in the README is a
 disclosure, and is labelled as one.
@@ -30,7 +30,7 @@ affected feature.
 
 | ID | Risk | P | I | Exp | Response |
 | --- | --- | --- | --- | --- | --- |
-| RSK-03 | Keyword theme rules under-count complaints in unfamiliar domains, languages or sarcasm | 4 | 4 | **16** | Coverage shown with every ranking. The taxonomy is fixed and mixes software, hardware and hospitality terms; an LLM or embedding classifier evaluated against the rules is the obvious next candidate |
+| RSK-03 | Keyword theme rules under-count complaints and rank the wrong one first | 5 | 4 | **20** | **Happened** on the first real dataset checked, 2026-12-19 ([ISS-12](#issues)). Was 16 as a prediction. Coverage is shown with every ranking, which discloses the problem and doesn't control it. Blocks any launch until [Gate 2](delivery.md#launch-plan) passes |
 | RSK-05 | Generated interpretations are faithful to quotes but wrong in claim | 3 | 4 | **12** | Opt-in, user-funded, labelled `interpreted`. Blocked from any quality claim until ISS-04 is closed |
 | RSK-06 | One model (Claude) wrote the evaluation's codebook, questions and labels | 2 | 3 | 6 | Was 12 on the 24-review set. Now 1,560 real reviews and 73 questions with intervals, and a blind audit agrees at κ 0.86. Questions written by someone outside the project would retire the rest ([evaluation](evaluation.md#what-would-make-the-numbers-trustworthy)) |
 | RSK-07 | Provider cost runs away | 2 | 4 | 8 | Controlled by RISK-08 |
@@ -46,6 +46,7 @@ affected feature.
 | ISS-04 | Generated-answer faithfulness is unmeasured | Open; left out of the 2026-12 round, harness tested with stubs only | Run `scripts/eval-answers.mjs` against a live model, then judge claim support per finding and audit a sample by hand ([evaluation](evaluation.md#the-ai-answer-path)) |
 | ISS-05 | No demo a reader can open | Closed 2026-12-18 by the static demo ([DEC-12](decisions.md#dec-12)) | — |
 | ISS-09 | No CI job loads the on-device runtime | Open | Browser-capable CI job ([PM-2](postmortems.md#pm-2)). `scripts/eval-dense.mjs` already drives it in headless Chrome; CI doesn't run it |
+| ISS-12 | On real reviews the theme rules catch 22% of labelled complaints across six comparable themes, name the wrong top complaint, and the answer is still marked `supported` | Open | Stop marking low-coverage rankings `supported`, then fix the rules or replace them with a classifier, tested on a new app ([evaluation](evaluation.md#theme-rules-on-real-reviews), [Gate 2](delivery.md#launch-plan)) |
 | ISS-11 | The CI retrieval gate runs on the 24-review fixture, not on real reviews | Open | Move the regression gate to the app-reviews corpus. Needs the 13 MB dataset in CI, fetched and hash-checked by `scripts/eval-fetch.mjs` |
 
 Closed 2026-12-18: ISS-10 (basic mode labelled word-overlap evidence `supported`; fixed by
@@ -59,7 +60,7 @@ ISS-08 (error handler guessed causes; fixed in [PM-2](postmortems.md#pm-2)).
 
 | ID | Assumption | If wrong | Status |
 | --- | --- | --- | --- |
-| ASM-01 | Product teams want traceable evidence more than fluent summaries | The product optimises the wrong thing | **Untested.** Needs user research |
+| ASM-01 | Product teams want traceable evidence more than fluent summaries | The product optimises the wrong thing | **Untested with users.** Four of six vendors checked advertise source links, so someone thinks it sells, and it no longer sets ReviewLens apart ([brief](product-brief.md#what-they-can-use-today)). [Gate 3](delivery.md#gate-3-the-five-pm-study) tests it |
 | ASM-02 | MiniLM beats keyword search on paraphrased questions | The semantic feature has no justification | **Supported on real reviews:** +0.18 nDCG@10 over the shipped retriever, CI +0.10 to +0.28. The 2026-09 "not supported" came from a 24-review set built to defeat keywords. Moot for the product until indexing is fast enough ([DEC-13](decisions.md#dec-13)) |
 | ASM-03 | A first-run model download is acceptable in exchange for no API cost | Adoption stalls at the download | Moot while on-device retrieval is closed |
 | ASM-04 | 2,000 reviews per dataset covers a real investigation | The ceiling blocks the use case | Untested; [DEC-07](decisions.md#dec-07) records where the design breaks |

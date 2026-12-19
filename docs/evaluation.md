@@ -14,6 +14,10 @@ and both are now shipped ([DEC-14](decisions.md#dec-14)):
 - **Basic mode over-claimed.** It labelled 6 of 8 off-topic questions `supported`. Now all 8
   are `limited` ([PM-4](postmortems.md#pm-4)).
 
+**The complaint ranking fails on the same reviews.** A later check found that the theme rules catch
+22% of labelled complaints and put the wrong one first
+([below](#theme-rules-on-real-reviews)).
+
 The labels hold up: on a 100-review blind audit, the author and Claude agree with κ 0.86
 (95% CI 0.82–0.90). Faithfulness of AI answers has not been measured
 ([below](#the-ai-answer-path)).
@@ -118,6 +122,38 @@ comparison route; they now get evidence.
 - **Labels independent of the codebook.** Both labellers used the same topic definitions, so
   κ measures how consistently they are applied, not whether they are the right topics.
 - **Costs on other devices.** One laptop was measured.
+
+## Theme rules on real reviews
+
+**They don't hold up.** The theme rules (`classifyAspects`) decide every complaint count and the
+ranking. The study above tested search, not these rules, so on 2026-12-19 they were checked against
+the same labels. This check is exploratory, not pre-registered. The mapping from product themes to
+label topics was committed (b9ea97b) before the first run.
+
+| Theme | Complaints by the labels | Flagged by the rules | Both | Caught | Flags correct |
+| --- | --- | --- | --- | --- | --- |
+| Connectivity & sync | 202 | 44 | 32 | 16% | 73% |
+| Crashes & reliability | 106 | 89 | 27 | 25% | 30% |
+| Ease of use | 91 | 12 | 7 | 8% | 58% |
+| Battery | 67 | 17 | 17 | 25% | 100% |
+| Login | 65 | 26 | 24 | 37% | 92% |
+| Speed | 64 | 33 | 26 | 41% | 79% |
+| **All six** | **595** | **221** | **133** | **22%** | **60%** |
+
+- The rules recognise a theme in 32% of reviews; the labels give a topic to 87%.
+- Asked for the most common complaint, the app answers "Crashes & reliability", 89 of 1,560, and
+  marks it `supported` ("Evidence available" on screen). By the labels, sync has nearly twice as many complaints as crashes and
+  reliability together.
+- **Why they miss.** The rules match whole words, so "crash" doesn't match "crashes" and "sync"
+  doesn't match "syncing". Several of this app's main complaints (updates, messages, notifications)
+  have no theme at all.
+
+**Limits.** One app. Labels by Claude, with a blind audit at κ 0.86. Part of the low score for
+Crashes & reliability is a difference in definition: the rules count any "bug" or "error", while the
+labels file those under the feature that broke. The misses don't have that excuse.
+
+Data: [theme-rules.json](../eval/app-reviews/theme-rules.json). Follow-up:
+[ISS-12](risks.md#issues).
 
 ## The AI answer path
 
@@ -291,6 +327,8 @@ node scripts/eval-lexical.mjs     # old and shipped retrievers, BM25, basic answ
 node scripts/eval-dense.mjs       # embedding, hybrid and reranker runs in headless Chrome (about 40 min)
 node scripts/eval-score.mjs       # scores the committed runs into results.json and REPORT.md
 node scripts/eval-agreement.mjs   # label agreement, once labels-author.tsv exists
+node scripts/eval-themes.mjs      # theme rules against the labels
+node scripts/unit-economics.mjs   # estimated running cost; calls no provider
 ```
 
 `eval-score.mjs` needs only the committed runs, so anyone can re-score without a browser.

@@ -67,6 +67,10 @@ complete fallback.
 
 **Outcome.** Measured on 2026-09-12 and failed its gate. Superseded by [DEC-09](#dec-09).
 
+**Cost check, 2026-12-19.** The API spend this avoided is about $0.0016 to index 2,000 reviews
+([brief](product-brief.md#unit-economics)). This entry never estimated it. Needing no key was the
+real benefit.
+
 <a id="dec-04"></a>
 ## DEC-04: Ship a 0.30 similarity floor, labelled as uncalibrated
 
