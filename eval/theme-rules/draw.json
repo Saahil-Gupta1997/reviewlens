@@ -26,5 +26,10 @@
     "org.dsandler.apps.markers",
     "com.better.alarm",
     "com.moez.QKSMS"
+  ],
+  "rehearsal4": [
+    "org.kde.necessitas.ministro",
+    "com.duckduckgo.mobile.android",
+    "com.seb.SLWP"
   ]
 }
